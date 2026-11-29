@@ -64,9 +64,9 @@ test('Ctrl-Shift-S saves as and Ctrl-S saves', async ({page}) => {
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.insertText('/+  engine=quiz-engine\n|%\n++  fate\n  |=  n=@ud\n  =(n n)\n--');
   await page.keyboard.press('ControlOrMeta+Shift+S');
-  await page.locator('#urui-file-dialog-path').fill(`data/quiz/${name}`);
+  await page.locator('#urui-file-dialog-path').fill(`data/guide/${name}`);
   await page.locator('#urui-file-dialog-confirm').click();
-  const path = ['clay', 'quiz', 'now', 'data', 'quiz', name, 'hoon'];
+  const path = ['clay', 'quiz', 'now', 'data', 'guide', name, 'hoon'];
   await expect(page.locator('#document-location')).toHaveText(path.join('/'));
   // Use latest revision at once, while the explorer still refreshes after
   // the save: its reply must not be discarded.

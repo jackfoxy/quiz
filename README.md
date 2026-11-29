@@ -50,7 +50,7 @@ Documentation file browser remain available.
    **examples → failing → 08-seeded-threshold** to see the counterexample
    shrink 541 → 501.
 3. Edit it and run **Draft property**, then **Save As** a path such as
-   `data/quiz/mine`. Saved execution uses its selected Clay revision; after a
+   `data/mine`. Saved execution uses its selected Clay revision; after a
    save the tab selects the desk's new revision.
 4. Open **tests → examples → 02-boxcar** for a saved suite, discover arms
    and run all three. Use **Replay exact property** on a property result to repeat its

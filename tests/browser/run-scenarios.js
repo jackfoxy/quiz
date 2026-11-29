@@ -209,7 +209,7 @@ async function scenario(env, mock, name) {
     assert.equal(el('run-start').textContent, 'Run saved suite');
     assert.equal(el('run-start').disabled, true, 'an unsaved suite cannot run');
     field('revision', '3');
-    regression.path = ['clay', 'quiz', 'now', 'data', 'quiz', `regression-${replayId}`, 'hoon'];
+    regression.path = ['clay', 'quiz', 'now', 'data', `regression-${replayId}`, 'hoon'];
     runs.saved(regression);
     for (let i = 0; i < 20; i++) await env.tick();
     assert.equal(el('run-revision').value, '20');

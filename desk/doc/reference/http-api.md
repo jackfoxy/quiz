@@ -390,15 +390,15 @@ returns 400 `unindexed`. Save/delete are verified asynchronously with a
 
 ```json
 {"op":"browse","scope":["clay","quiz","now"]}
-{"op":"save","path":["clay","quiz","now","data","quiz","example","hoon"],"text":"/+  e=quiz-engine\n|%  ++  fate  |=(@ud &)  --","base":null,"overwrite":false}
-{"op":"load","path":["clay","quiz","now","data","quiz","example","hoon"]}
+{"op":"save","path":["clay","quiz","now","data","example","hoon"],"text":"/+  e=quiz-engine\n|%  ++  fate  |=(@ud &)  --","base":null,"overwrite":false}
+{"op":"load","path":["clay","quiz","now","data","example","hoon"]}
 ```
 
 `load` returns `{"ok":true,"text":"...","hash":"0v..."}`. Supply that hash as
 `base` on a later save or delete to detect conflicts:
 
 ```json
-{"op":"delete","path":["clay","quiz","now","data","quiz","example","hoon"],"base":"0v..."}
+{"op":"delete","path":["clay","quiz","now","data","example","hoon"],"base":"0v..."}
 ```
 
 Errors use urui's `{"ok":false,"error":{"code":...,"message":...,

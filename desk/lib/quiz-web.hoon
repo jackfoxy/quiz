@@ -116,7 +116,7 @@
   ::  urui's policy with Hoon stored as cord, 512 KiB files, and quiz's
   ::  /clay locations.
   ^-  policy:ufiles
-  =/  policy  (make-policy:ufiles files /data/quiz |)
+  =/  policy  (make-policy:ufiles files /data |)
   %=  policy
     codecs  ~[[%hoon %cord]]
     max-bytes  524.288

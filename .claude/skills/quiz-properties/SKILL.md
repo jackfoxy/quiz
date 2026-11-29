@@ -363,7 +363,7 @@ Symptom table: [troubleshooting](../../../desk/doc/reference/engine-and-library.
    `regression`): a suite that copies the document and requires the fate to
    pass the shrunk counterexample, `cue`d from its jam. It fails until the
    bug is fixed and survives engine and generator changes. Save it at
-   `now` (for example `data/quiz/` in `%quiz`) and run it as a saved suite.
+   `now` (for example `data/` in `%quiz`) and run it as a saved suite.
    Not offered for
    `failed-as-expected`, runs without a counterexample, or suites.
 4. If the fix changes the requirement, write the counterexample as an

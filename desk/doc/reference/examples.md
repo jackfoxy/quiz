@@ -4,7 +4,7 @@ In the workbench's **Properties and suites**, at `%quiz`, `examples/props`
 and `examples/failing` contain property documents that default to **Saved
 property**; `tests/examples` contains the **Saved suite** files. Edit one and
 run the draft to experiment. At `now`, **Save** writes the bundled file in
-`%quiz` itself, so use **Save As** under `data/quiz/` to keep your own
+`%quiz` itself, so use **Save As** under `data/` to keep your own
 version. API callers use the same paths, as `clay/quiz/now/…`.
 
 Every property fixes seed `0v123` in its `conf`. Leave the panel overrides blank

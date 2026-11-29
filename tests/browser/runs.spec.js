@@ -104,7 +104,7 @@ test('save as regression, save it, and run the saved suite until the fix', async
   const bug = '    ::  Bug: should take the head of (flop back.q).\n    [`i.back.q [t.back.q ~]]';
   const fix = '    =/  back  (flop back.q)\n    ?>  ?=(^ back)\n    [`i.back [t.back ~]]';
   const revision = () => page.locator('#run-revision').inputValue();
-  const at = ['clay', 'quiz', 'now', 'data', 'quiz', stem, 'hoon'];
+  const at = ['clay', 'quiz', 'now', 'data', stem, 'hoon'];
   try {
     await page.evaluate(() => window.quiz.documents.open('property',
       ['clay', 'quiz', 'now', 'examples', 'failing', '11-queue-model-bug', 'hoon']));
@@ -126,7 +126,7 @@ test('save as regression, save it, and run the saved suite until the fix', async
     expect(text).toContain(bug);
     const before = await revision();
     await page.locator('#property-save').click();
-    await page.locator('#urui-file-dialog-path').fill(`data/quiz/${stem}`);
+    await page.locator('#urui-file-dialog-path').fill(`data/${stem}`);
     await page.locator('#urui-file-dialog-confirm').click();
     await expect(page.locator('#document-location')).toHaveText(at.join('/'));
     await expect.poll(revision).not.toBe(before);
@@ -153,7 +153,7 @@ test('save as regression, save it, and run the saved suite until the fix', async
 });
 
 test('deleted saved source reports a diagnostic while its pinned revision still runs', async ({page}) => {
-  const path = ['clay', 'quiz', 'now', 'data', 'quiz', `run-deleted-${Date.now()}`, 'hoon'];
+  const path = ['clay', 'quiz', 'now', 'data', `run-deleted-${Date.now()}`, 'hoon'];
   const source = '/+  engine=quiz-engine\n|%\n++  fate\n  |=  n=@ud\n  =(n n)\n--';
   const file = async body => {
     const response = await page.request.post('/apps/quiz/files', {data: body});

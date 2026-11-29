@@ -16,7 +16,7 @@ test('create, save, save as, reopen, protect edits and restore session', async (
   const stem = `browser-${Date.now()}`;
   const text = '/+  engine=quiz-engine\n|%\n++  fate\n  |=  n=@ud\n  =(n n)\n--';
   // A path starting data/ keeps it, under the visible desk at now.
-  const at = (name) => `clay/quiz/now/data/quiz/${name}/hoon`;
+  const at = (name) => `clay/quiz/now/data/${name}/hoon`;
   const paths = [stem, `${stem}-copy`];
   try {
     await page.locator('#quiz-editor .ace_text-input').focus();
@@ -31,15 +31,15 @@ test('create, save, save as, reopen, protect edits and restore session', async (
       .toHaveCount(1);
     await page.locator('#property-save').click();
     await expect(page.locator('#urui-file-dialog-path')).toHaveValue('quiz/data/');
-    await page.locator('#urui-file-dialog-path').fill(`data/quiz/${stem}`);
+    await page.locator('#urui-file-dialog-path').fill(`data/${stem}`);
     await page.locator('#urui-file-dialog-confirm').click();
     await expect(page.locator('#document-location')).toHaveText(at(stem));
     await page.locator('#property-save-as').click();
     // Save As starts from <desk>/<path>: no case, since saves land at now.
-    await expect(page.locator('#urui-file-dialog-path')).toHaveValue(`quiz/data/quiz/${stem}`);
+    await expect(page.locator('#urui-file-dialog-path')).toHaveValue(`quiz/data/${stem}`);
     await expect(page.locator('#urui-file-dialog-list'))
-      .toContainText(`clay/quiz/data/quiz/${stem}/hoon`);
-    await page.locator('#urui-file-dialog-path').fill(`data/quiz/${stem}-copy`);
+      .toContainText(`clay/quiz/data/${stem}/hoon`);
+    await page.locator('#urui-file-dialog-path').fill(`data/${stem}-copy`);
     await page.locator('#urui-file-dialog-confirm').click();
     await expect(page.locator('#document-location')).toHaveText(at(`${stem}-copy`));
     await page.evaluate(() => window.quiz.documents.close('property',
@@ -163,7 +163,7 @@ test('file wire: Clay only, writable at now, properties and suites only', async 
   expect((await post({op: 'save', path: ['clay', 'quiz', 'now', '..', 'escape', 'hoon'],
     text: 'forbidden'})).status()).toBe(400);
   // Neither a property document nor a suite: refused before any write.
-  const unindexed = await post({op: 'save', path: ['clay', 'quiz', 'now', 'data', 'quiz',
+  const unindexed = await post({op: 'save', path: ['clay', 'quiz', 'now', 'data',
     `unindexed-${Date.now()}`, 'hoon'], text: '|%\n++  x  1\n--\n'});
   expect(unindexed.status()).toBe(400);
   expect((await unindexed.json()).error.code).toBe('unindexed');
@@ -217,7 +217,7 @@ test('Open lists the properties and suites of the chosen context', async ({page}
   const stamp = Date.now();
   const property = `face-${stamp}`;
   const suite = `suite-${stamp}`;
-  const at = (name) => ['clay', 'quiz', 'now', 'data', 'quiz', name, 'hoon'];
+  const at = (name) => ['clay', 'quiz', 'now', 'data', name, 'hoon'];
   const save = (name, text) => page.request.post('/apps/quiz/files',
     {data: {op: 'save', path: at(name), text}});
   expect((await save(property,

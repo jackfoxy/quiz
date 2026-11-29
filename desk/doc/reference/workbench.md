@@ -41,7 +41,7 @@ save lands at `now`. It starts from the tab's `<desk>/<path>`, such as
 the visible view's desk, such as `quiz/data/`, and lists that desk the same
 way. `<desk>/data/` alone is refused; add a name. A path that does not start with a desk's name goes
 in `data/` of the visible view's desk: `mine` saves as `data/mine.hoon`, and
-`data/quiz/mine`, which already starts there, as `data/quiz/mine.hoon`. The
+`data/mine`, which already starts there, as `data/mine.hoon`. The
 mark is always `hoon`: `mine.hoon`, `mine/hoon` and `mine` name the same
 file. **Open** lists the
 same files at the same context. Ctrl-S, Ctrl-Shift-S and Alt-O invoke these actions. Closing
@@ -150,7 +150,7 @@ the captured source, effective configuration and seed. Suites cannot replay.
 **Save as regression** turns a property run's shrunk counterexample into a
 suite that fails until the bug is fixed. It opens unsaved as
 `regression-<id>`, in **Saved suite** mode; save it at `now`, for example
-under `data/quiz` in `%quiz`, and the tab selects the new revision for
+under `data` in `%quiz`, and the tab selects the new revision for
 **Run saved suite**. It is disabled
 for suites, expected failures and runs without a counterexample; see
 [chapter 8](../users-guide.md#save-a-counterexample-as-a-regression).

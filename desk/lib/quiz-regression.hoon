@@ -82,7 +82,7 @@
     ==
   =/  text  (cat 3 (crip prelude) (of-wain:format (snoc lines '')))
   =/  checked
-    (prepare:build where.snap /data/quiz/[name]/hoon text)
+    (prepare:build where.snap /data/[name]/hoon text)
   ?:  ?=(%.n -.checked)  [%invalid p.checked]
   [%suite name text]
 ::
