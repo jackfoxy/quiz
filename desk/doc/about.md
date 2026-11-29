@@ -5,12 +5,9 @@ workbench for authoring properties and running existing Clay suites.
 The `%quiz` agent owns execution and history; `%quiz-web` serves the workbench.
 The desk targets `%zuse 408`. Its application engine is `%quiz-engine-1`.
 
-Copyright 2026 Jack Fox. Quiz uses the **MIT+n** license; read the
-[complete license](https://github.com/jackfoxy/quiz/blob/dev/LICENSE) for its
-terms. Vendored components retain their own notices.
+Copyright 2026 Jack Fox. Quiz uses the **MIT+n** license; read the complete license in the repository's LICENSE file for its terms. Vendored components retain their own notices.
 
-- [Source repository](https://github.com/jackfoxy/quiz)
-- [Report an issue](https://github.com/jackfoxy/quiz/issues)
+- Source repository and issues: `github.com/jackfoxy/quiz`
 - [User's guide](users-guide.md)
 - [Reference](reference/engine-and-library.md)
 - [Examples](reference/examples.md)
@@ -22,7 +19,7 @@ and shrunk counterexamples. Avoid posting private source from run snapshots.
 ## Prior work and interface
 
 Quiz is inspired by QuickCheck. The user's guide draws
-practical testing ideas from [FsCheck](https://fscheck.github.io/FsCheck/),
+practical testing ideas from FsCheck,
 with page-specific citations and an explicit list of unsupported facilities.
 Quiz has its own Hoon contracts and run semantics.
 
@@ -33,7 +30,6 @@ a Markdown-capable `%docs` app supplies rendered help pages.
 ## Ace editor
 
 The editor bundles **Ace 1.44.0**, copyright 2010 Ajax.org B.V., under its BSD
-license. The [bundled Ace license](../web/ace/license.txt) also has a local
-application URL, `/apps/quiz/ace/license.txt`.
+license. The bundled Ace license text, `desk/web/ace/license.txt`, is also served at `/apps/quiz/ace/license.txt`.
 Settings selects the default or Vim keymap; see
 [Keyboard shortcuts](keyboard/quiz-keys.md).

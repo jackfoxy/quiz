@@ -1,6 +1,6 @@
 # Quiz user's guide
 
-Quiz tests claims about Hoon programs by generating inputs. When a claim fails, it searches for a smaller input that still fails. You use the urui workbench to write the claim, inspect its inputs, run it, study the failure, and replay the experiment.
+Quiz tests claims about Hoon programs by generating inputs. When a claim fails, it searches for a smaller input that still fails. You use the workbench to write the claim, inspect its inputs, run it, study the failure, and replay the experiment.
 
 This guide follows an example-led progression starting with a small working document, change one thing at a time, and introduce more powerful operations when the example needs them. You will grow a collection under `data/guide/` in `%quiz`. Later chapters use the bundled examples to test collections, dependent inputs, generated functions and Gall agent doors.
 
@@ -34,7 +34,7 @@ The guide describes engine `%quiz-engine-1`, targeting `%zuse 408`. It assumes y
 
 ## 1. Open the workbench
 
-Install Quiz ([installation][installation]) on a development ship, ideally a fake ship, rather than one you depend on. Boot it with at least `--loom 32`; the bigger the loom, the better. [Limitations][limitations] gives the details:
+Install Quiz (see the README's Installation section) on a development ship, ideally a fake ship, rather than one you depend on. Boot it with at least `--loom 32`; the bigger the loom, the better. [Limitations][limitations] gives the details:
 
 - Property code runs inside `%quiz` with no memory isolation. A hanging call blocks the whole ship until its CPU limit fires (chapter 16).
 - On Vere 4.6 with the default 2 GB loom, a CPU-limit abort can kill the serf.
@@ -189,7 +189,7 @@ Preview creates its own history record. It accepts 1–1000 samples, lists the f
 
 ### Inspect the generator before trusting a pass
 
-A pass says only that the samples tried did not fail. If the generator makes few interesting samples, or the fate discards most of them, a pass tests little. QuickCheck's documentation recommends sampling and classifying a generator before relying on it ([Arbitrary](https://hackage.haskell.org/package/QuickCheck/docs/Test-QuickCheck-Arbitrary.html)); Preview's **Generator summary** does both over up to 1,000 samples.
+A pass says only that the samples tried did not fail. If the generator makes few interesting samples, or the fate discards most of them, a pass tests little. QuickCheck's documentation recommends sampling and classifying a generator before relying on it (Arbitrary); Preview's **Generator summary** does both over up to 1,000 samples.
 
 1. Run `props/36-weak-generator`. It checks example 16's insert law but generates arbitrary lists and drops every unsorted one. It **passes**: 100 accepted from 324 attempts, with 215 dropped.
 2. Set **Preview shows** to **Samples and verdicts**, **Preview samples** to `200`, and click **Preview samples**. The summary says 66% of samples were discarded, and the Labels table shows 1 `long` sample (a list of three or more) among 200. The run's own distribution agrees: 94 `short`, 6 `long`. The law held, but almost only on lists of length 0–2.
@@ -222,7 +222,7 @@ Size is an argument to the generator, not a universal list length. The default s
 
 ### Size is a budget
 
-Each generator decides what size buys: a magnitude, a length, a depth, or nothing. Magnitude is cheap in Hoon, because atoms are unbounded; unlike a fixed-width integer in Rust's [`quickcheck`](https://docs.rs/quickcheck/latest/quickcheck/trait.Arbitrary.html), a value of a million is just 20 bits. Lengths and recursion are where size gets expensive, because they multiply. The [size table](reference/engine-and-library.md#default-generation-size-and-duplicates) lists what size means for each generator.
+Each generator decides what size buys: a magnitude, a length, a depth, or nothing. Magnitude is cheap in Hoon, because atoms are unbounded; unlike a fixed-width integer in Rust's `quickcheck`, a value of a million is just 20 bits. Lengths and recursion are where size gets expensive, because they multiply. The [size table](reference/engine-and-library.md#default-generation-size-and-duplicates) lists what size means for each generator.
 
 1. Run `props/40-tree-depth-budget`. Its tree norn gives each child the whole budget less one, so size limits the depth but every level can double the nodes. Under **Distribution**, the `depth` table shows 84 of 100 trees at the full depth of 12, and the `nodes` table shows trees of up to 1,024 nodes.
 2. Run `props/41-tree-divided-budget`. Each node keeps one unit of size and splits the rest between its children at random. No tree has more than 12 nodes, and depths spread from 0 to 9.
@@ -295,7 +295,7 @@ For a typed shrinker, `(alts-of:gen mold shrinker)` supplies the required vase i
 
 ### Deliberate shrink order
 
-Because the first accepted candidate wins, a shrinker's order decides the path, and its moves decide where the path can end. QuickCheck's advice for [`shrink`](https://hackage.haskell.org/package/QuickCheck/docs/Test-QuickCheck-Arbitrary.html#v:shrink) holds here too: offer the largest structural cuts first, then shrink the parts one at a time.
+Because the first accepted candidate wins, a shrinker's order decides the path, and its moves decide where the path can end. QuickCheck's advice for `shrink` holds here too: offer the largest structural cuts first, then shrink the parts one at a time.
 
 Run `failing/38-shrink-order`. An order is a list of `[qty price]` lines; the bug charges a bulk line, of four or more, for one item fewer. The original order is `lines=[[4 13] [0 33] [0 18] 0]`. Its shrinker is `(shrink-list:gen (shrink-pair:gen shrink-atom:gen shrink-atom:gen))`: delete lines, the largest chunks first, then shrink one line, its quantity and its price separately. Open **Shrink trace** and choose **First**. Steps 1 and 2 delete the two irrelevant lines; steps 3 to 6 lower the price, 13 → 7 → 4 → 2 → 1, while the quantity stays at 4 because 3 passes. The last step finds nothing lighter that fails: `lines=[[4 1] 0]`, after 35 candidates in 6 accepted steps.
 
@@ -313,7 +313,7 @@ Replay keeps the exact source and dependency context, not just the seed. An edit
 
 ### Replay or regression
 
-Replay reconstructs the experiment. Source, imports, revision, seed, configuration and engine version all come from the record, so it shows the same run again. It is refused once the engine version changes. A seed alone reproduces a sample only while generation is unchanged: a new norn, size schedule or engine draws different samples from the same seed. Rust's QuickCheck says the same of its seeds ([compatibility](https://docs.rs/quickcheck/latest/quickcheck/#compatibility)).
+Replay reconstructs the experiment. Source, imports, revision, seed, configuration and engine version all come from the record, so it shows the same run again. It is refused once the engine version changes. A seed alone reproduces a sample only while generation is unchanged: a new norn, size schedule or engine draws different samples from the same seed. Rust's QuickCheck says the same of its seeds (compatibility).
 
 A regression keeps the requirement. The shrunk counterexample, stored as a noun, must pass the fate. Nothing is generated, so engine and generator changes cannot lose it.
 
@@ -454,7 +454,7 @@ Without saving, raise the requirement for `'5'` to 100. Run the draft and read t
 
 Run `props/28-confident-coverage`. Its fair-coin property requires at least 40% heads with `++cover [%confident ...]`. It evaluates repeats because the domain has only two inputs. With the bundled seed it continues past 100, 200 and 400 checks, and passes at 800 accepted flips with 377 heads.
 
-Its **Coverage requirements** row shows the difference between observed and established coverage. `heads` is 377 of 800 (47%), with Wilson bounds 36.71% – 57.79%. The lower bound reached 90% of the required 40% (36%), so the decision is **established**, as QuickCheck's [`checkCoverage`](https://hackage.haskell.org/package/QuickCheck/docs/Test-QuickCheck.html#v:checkCoverage) would say. A row whose upper bound fell below its share would read **refuted**. When the run reaches `requested-max` or a budget first, the row says **plain threshold** and why, and its share is only observed.
+Its **Coverage requirements** row shows the difference between observed and established coverage. `heads` is 377 of 800 (47%), with Wilson bounds 36.71% – 57.79%. The lower bound reached 90% of the required 40% (36%), so the decision is **established**, as QuickCheck's `checkCoverage` would say. A row whose upper bound fell below its share would read **refuted**. When the run reaches `requested-max` or a budget first, the row says **plain threshold** and why, and its share is only observed.
 
 Quiz uses Wilson bounds at successively doubled targets. Optional `++confidence` sets `[certainty tolerance]`, default `[9 90]`: certainty is the exponent in a power of ten, and tolerance is a percentage of the required share. To exercise the arm, add this before the final `--`, without saving, and run the draft:
 
@@ -467,7 +467,7 @@ The explicit defaults preserve the experiment's settings. Other supported values
 
 ### Understand coverage through examples
 
-A label count says how often a case occurred, not what the case looked like. **Find examples for each label** answers the second question, as QuickCheck's [`labelledExamples`](https://hackage.haskell.org/package/QuickCheck/docs/Test-QuickCheck.html#v:labelledExamples) does. It generates and judges samples as a run does until the given number pass (blank means 100), then shrinks each label's first sample to the smallest one that still passes and still carries that label.
+A label count says how often a case occurred, not what the case looked like. **Find examples for each label** answers the second question, as QuickCheck's `labelledExamples` does. It generates and judges samples as a run does until the given number pass (blank means 100), then shrinks each label's first sample to the smallest one that still passes and still carries that label.
 
 1. Open `props/10-queue-model` and click **Find examples for each label**. The queue labels a pop on an empty queue `empty-pop`, and a pop that has to refill the front list from the back `refill`. The table shows the smallest of each, with tags rendered as numbers (`%pop` is 7.368.560, `%push` 1.752.397.168):
 
@@ -744,7 +744,7 @@ Use this table when deciding what to test. Open the named documents under `%quiz
 | Higher-order functions | `23-map-fusion` and `24-filter-map-swap` generate the function arguments themselves with `quiz-fun`. |
 | Size control | `22-size-capped` checks a quadratic sort against `sort` on lists as long as the size. `size-max 30` keeps the lists short; `quiz-gen`'s `capped`, `resize` and `scale` do the same for one generator. |
 
-These are design suggestions, informed by FsCheck's [Properties](https://fscheck.github.io/FsCheck/Properties.html), [Test Data](https://fscheck.github.io/FsCheck/TestData.html), [Running Tests](https://fscheck.github.io/FsCheck/RunningTests.html), and [Tips and Tricks](https://fscheck.github.io/FsCheck/TipsAndTricks.html).
+These are design suggestions, informed by FsCheck's Properties, Test Data, Running Tests, and Tips and Tricks.
 
 These cross-references explain general techniques. Use the Quiz [reference][reference] for Hoon contracts; FsCheck APIs are not Quiz APIs.
 
@@ -869,10 +869,8 @@ The access audit, `tests/browser/workbench-access-audit.md` in the repository, l
 
 ## Sources
 
-The implementation and public contracts take precedence over this guide. It draws on the [workbench documentation][workbench], [source format][source-format], [reference][reference], [example catalog][examples], [suite/replay contract][suites], [HTTP API][http-api], [Gall API][agent-api], [limitations][limitations], local verification records, and the examples themselves. It borrows its progressive teaching structure from [Obelisk's guide][obelisk-guide], not Obelisk's commands or UI behavior.
+The implementation and public contracts take precedence over this guide. It draws on the [workbench documentation][workbench], [source format][source-format], [reference][reference], [example catalog][examples], [suite/replay contract][suites], [HTTP API][http-api], [Gall API][agent-api], [limitations][limitations], local verification records, and the examples themselves. It borrows its progressive teaching structure from Obelisk's user's guide, not Obelisk's commands or UI behavior.
 
-[obelisk-guide]: ../../../../../../mnt/mars/gitrepos/obelisk/desk/doc/usr/users-guide.md
-[installation]: ../../README.md#installation
 [reference]: reference/engine-and-library.md
 [configuration]: reference/engine-and-library.md#configuration-and-limits
 [workbench]: reference/workbench.md

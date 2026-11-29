@@ -4,7 +4,7 @@ A document builds to a core with a required `++fate` gate. Optional arms are
 `++norn`, `++alts`, `++conf`, `++cover`, `++cover-table`, `++confidence`,
 `++within` and `++expect`. Other arms may hold
 helpers. See the executable
-[fixture](../../fixtures/quiz-build/property.hoon).
+`desk/fixtures/quiz-build/property.hoon`.
 
 ```hoon
 |%

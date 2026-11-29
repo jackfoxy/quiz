@@ -113,7 +113,7 @@ made before a semantic change can replay with different results. Pinning imports
 does not by itself freeze a future kernel/compiler; cross-Kelvin replay is not
 claimed. This desk currently targets `%zuse 408`.
 
-The [replay fixture](../../fixtures/quiz-replay/property.hoon) intentionally fails
+The `desk/fixtures/quiz-replay/property.hoon` intentionally fails
 against its imported threshold and is kept outside the passing test directory.
 Suites can be rerun at their saved Clay context, but this property
 replay API does not invent seed control or sample-level replay for suite arms.
