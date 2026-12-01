@@ -42,14 +42,18 @@ test('rendered help routes, repository links and restored tabs', async ({page}, 
   await page.locator('#docs-help-nav').getByText("User's Guide",{exact:true}).click();
   const guide = page.frameLocator('iframe[title="User\'s Guide documentation"]');
   await expect(guide.locator('main h1')).toHaveText("Quiz user's guide");
+  const external = guide.getByRole('link',{name:'normalizing',exact:true});
+  await expect(external).toHaveAttribute('href',/^https:\/\/www\.splunk\.com\//);
+  await expect(external).toHaveAttribute('target','_blank');
+  await page.context().route('https://www.splunk.com/**',
+    route => route.fulfill({status:200, contentType:'text/html', body:'<title>stub</title>'}));
+  const [popup] = await Promise.all([page.waitForEvent('popup'), external.click()]);
+  await popup.close();
+  await expect(guide.locator('main h1')).toHaveText("Quiz user's guide");
   await expect(guide.getByRole('link',{name:'reference',exact:true}).first())
     .toHaveAttribute('href','/docs/d/quiz/reference/engine-and-library');
   await guide.getByRole('link',{name:'reference',exact:true}).first().click();
   await expect(guide.locator('main h1')).toHaveText('Quiz engine and library');
-  await expect(guide.getByRole('link',{name:'quiz library',exact:true}))
-    .toHaveAttribute('href','https://github.com/jackfoxy/quiz/blob/dev/desk/lib/quiz.hoon');
-  await expect(guide.getByRole('link',{name:'quiz library',exact:true}))
-    .toHaveAttribute('target','_blank');
   await page.locator('#help').click();
   await page.locator('#docs-help-nav').getByText('Reference',{exact:true}).click();
   await page.locator('#docs-help-nav').getByText('Engine and Library',{exact:true}).click();

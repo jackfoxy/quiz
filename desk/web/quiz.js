@@ -1,8 +1,11 @@
 (() => {
   'use strict';
   const byId = (id) => document.getElementById(id);
-  // Keep repository-relative Markdown links usable in rendered Help tabs.
-  // Shared urui owns the frames; Quiz owns its documentation/source routes.
+  // Route relative Markdown links in rendered Help tabs through %docs, and
+  // open external links in a new browser tab instead of the Help frame.
+  // Shared urui owns the frames; Quiz owns its documentation routes.
+  const isExternal = (link, base) =>
+    new URL(link.getAttribute('href'), base).origin !== window.location.origin;
   document.addEventListener('load', (event) => {
     const frame = event.target;
     if (frame.tagName !== 'IFRAME'
@@ -14,27 +17,34 @@
     const prefix = '/docs/d/quiz/';
     if (location.origin !== window.location.origin
         || !location.pathname.startsWith(prefix)) return;
-    const repository = 'https://github.com/jackfoxy/quiz/blob/dev/desk/';
-    const source = repository + 'doc/' + location.pathname.slice(prefix.length) + '.md';
+    //  A virtual root resolves `../x.md` the way the desk/doc tree does.
+    const docRoot = new URL('https://doc.invalid/');
+    const page = location.pathname.slice(prefix.length);
+    const source = new URL(page + '.md', docRoot);
     for (const link of doc.querySelectorAll('a[href]')) {
       const href = link.getAttribute('href');
       if (!href.startsWith('#') && !href.startsWith('/')
           && !/^[a-z][a-z0-9+.-]*:/i.test(href)) {
         const target = new URL(href, source);
-        const docRoot = new URL(repository + 'doc/');
         if (target.origin === docRoot.origin
-            && target.pathname.startsWith(docRoot.pathname)
             && target.pathname.endsWith('.md')) {
-          link.href = prefix + target.pathname.slice(docRoot.pathname.length, -3)
-            + target.hash;
-        } else link.href = target.href;
+          link.href = prefix + target.pathname.slice(1, -3) + target.hash;
+        }
       }
-      const target = new URL(link.href, location);
-      if (target.origin !== location.origin) {
+      if (isExternal(link, location)) {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
       }
     }
+    //  %docs may navigate the frame itself, ignoring target; take the click.
+    doc.addEventListener('click', (click) => {
+      const link = click.target.closest?.('a[href]');
+      if (!link || click.button !== 0) return;
+      if (!isExternal(link, doc.baseURI)) return;
+      click.preventDefault();
+      click.stopImmediatePropagation();
+      doc.defaultView.open(link.href, '_blank', 'noopener,noreferrer');
+    }, true);
   }, true);
   const validContext = (value) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;

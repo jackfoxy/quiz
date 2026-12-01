@@ -722,7 +722,7 @@ Use this table when deciding what to test. Open the named documents under `%quiz
 | Invariant | Boxcar `test-boxcar-sanity` checks its result is in the allowed range; the other two arms supply stronger meaning. |
 | Round trip | Tutorial `test-jam-cue` checks decoding an encoded noun; `18-parse-print` covers decimals, ships and knots. A broken pair can share a bug, so add known encodings or an independent model. |
 | Algebraic law | Tutorial `test-add-sub`, reverse-concatenation checks in `test-flop-2`, and the composed offset/sum document compare equivalent computations. |
-| Idempotence | **Conceptual:** normalizing an already normalized record should leave it unchanged. Add expected examples; a function returning a constant can satisfy this law. |
+| Idempotence | **Conceptual:** [normalizing](https://www.splunk.com/en_us/blog/learn/data-normalization.html) an already normalized record should leave it unchanged. Add expected examples; a function returning a constant can satisfy this law. |
 | Simple model | `10-queue-model` compares a two-list queue with a plain list model after each command. Keep model logic independent from the optimized implementation. |
 | Avoid tautologies | The offset/sum example compares two computations. Comparing a value only with itself cannot find a bug; don't use that as a real specification. |
 | Avoid vacuity | `04-discards` still requires 20 accepted inputs; `05-duplicates` explicitly exhausts. An always-dropping generator establishes nothing. |
