@@ -9,7 +9,7 @@ authoritative behavior and recovery guidance.
 - **A passing property is evidence, not proof.** Quiz reports `%passed` after
   the requested number of accepted checks. It does not establish that the
   property holds for every input. See
-  [counters, status and outcomes](engine-and-library.md#counters-status-and-outcomes).
+  [counters, status and outcomes](/docs/d/quiz/reference/engine-and-library#counters-status-and-outcomes).
 - **A timeout policy costs a full call limit per hanging sample.** Under
   `on-timeout %fail` or `%discard`, every hanging sample or candidate waits
   the whole call limit (default 10 s) before it is handled, and a shrink can
@@ -21,7 +21,7 @@ authoritative behavior and recovery guidance.
   The policy covers the fate only; generation, norn, alts and rendering still
   interrupt the run.
 - **A preview judges in the same step and ignores the timeout policy.** With
-  verdicts, a [generator preview](engine-and-library.md#generator-preview) runs the
+  verdicts, a [generator preview](/docs/d/quiz/reference/engine-and-library#generator-preview) runs the
   fate in the step that makes the sample. A fate that exceeds the call limit
   interrupts the preview, whatever `on-timeout` says. A preview makes at most
   100 samples, shows at most 20 shrink candidates, and cannot be replayed.
@@ -32,21 +32,21 @@ authoritative behavior and recovery guidance.
   `++within` (10 ms to 1 hour) can lower its own property call limit, never
   raise it. Until a limit fires, the ship processes nothing else.
   Clay builds of saved files and suites have no CPU limit. See
-  [configuration and limits](engine-and-library.md#configuration-and-limits).
+  [configuration and limits](/docs/d/quiz/reference/engine-and-library#configuration-and-limits).
 - **An aborted run keeps only committed progress.** A CPU limit, Ctrl-C or
   memory exhaustion aborts the whole Gall event, and the run is recorded as
   `%interrupted`. Work done in the aborted slice is lost: counters and evidence
   are those of the last completed slice. A counterexample is committed as soon
   as it is found, but which sample made a fate hang is not reported. The cause
   (timeout, Ctrl-C or memory) is not reported either. See
-  [aborted events](agent-api.md#aborted-events-and-interrupted).
+  [aborted events](/docs/d/quiz/reference/agent-api#aborted-events-and-interrupted).
 - **There is no memory isolation or sandbox.** Byte caps are checked after
   allocation. A computation can use the whole loom before it is aborted, and
   code you run is not isolated from the ship. Run experimental properties on a
   disposable ship.
 - **Cancellation is not preemption.** Active cancellation takes effect only at
   a boundary between returning calls. Queued work can cancel immediately. See
-  [Gall, HTTP and persistence](engine-and-library.md#gall-http-and-persistence).
+  [Gall, HTTP and persistence](/docs/d/quiz/reference/engine-and-library#gall-http-and-persistence).
 
 ## Properties and suites
 
@@ -54,16 +54,16 @@ authoritative behavior and recovery guidance.
   `/+`, `/=` and `/*` in order, with limited raw marks. Other Ford forms and
   cross-desk imports are refused. Saved Clay files and their dependencies use
   ordinary Ford. See the
-  [restricted Ford prelude](source-format.md#restricted-ford-prelude).
+  [restricted Ford prelude](/docs/d/quiz/reference/source-format#restricted-ford-prelude).
 - **A zero requested count passes without checking an input.** Zero is a valid
   configuration value, and the requested accepted count has already been
   reached at startup. Use a positive value for meaningful evidence. See
-  [configuration and limits](engine-and-library.md#configuration-and-limits) and
-  [counters, status and outcomes](engine-and-library.md#counters-status-and-outcomes).
+  [configuration and limits](/docs/d/quiz/reference/engine-and-library#configuration-and-limits) and
+  [counters, status and outcomes](/docs/d/quiz/reference/engine-and-library#counters-status-and-outcomes).
 - **Suites cannot use property replay.** Suites can rerun, but replay is
   limited to property records with captured source, context, seed and
   configuration. See
-  [Clay context, seed and replay](engine-and-library.md#clay-context-seed-and-replay).
+  [Clay context, seed and replay](/docs/d/quiz/reference/engine-and-library#clay-context-seed-and-replay).
 - **The `quiz` library's generators are narrow and partial.** Its `list` norn
   yields at most `xeb(size)-1` elements, usually close to that, so short
   lists are rare late in a run. `atom`, `list` and `noun` crash at size 0,
@@ -72,7 +72,7 @@ authoritative behavior and recovery guidance.
   as a raw atom, so a negative double can shrink to NaN. The app's defaults
   come from `quiz-auto` instead, which shrinks containers, unions and floats
   by type. Prefer the
-  [app generator library](engine-and-library.md#app-generator-library-quiz-gen),
+  [app generator library](/docs/d/quiz/reference/engine-and-library#app-generator-library-quiz-gen),
   whose generators are total and whose `shrink-list` handles lists.
 - **Type-directed defaults are heuristic.** Without `++norn` and `++alts`,
   `quiz-auto` reads the sample's type: meaningful auras get valid values, and
@@ -81,7 +81,7 @@ authoritative behavior and recovery guidance.
   holds at most 20 elements per container, and it finds a union's branch by
   checking only atoms and the first few cell heads. Write a norn and alts
   for anything more specific. See
-  [type-directed defaults](engine-and-library.md#type-directed-defaults-quiz-auto).
+  [type-directed defaults](/docs/d/quiz/reference/engine-and-library#type-directed-defaults-quiz-auto).
 - **Duplicates are skipped by mug unless you choose otherwise.** Under the
   default `%mug` policy a small domain such as `?` exhausts before a larger
   request, and a mug collision skips a distinct noun. Set `duplicates %allow`
@@ -90,7 +90,7 @@ authoritative behavior and recovery guidance.
 - **Size grows fast unless capped.** The default size passes 50,000 by the
   100th sample. Set `size-max`, or use `quiz-gen`'s `capped`, for generators
   whose output grows with size.
-  See [measured generator characteristics](engine-and-library.md#measured-generator-characteristics).
+  See [measured generator characteristics](/docs/d/quiz/reference/engine-and-library#measured-generator-characteristics).
 - **Shrinkers combine independently unless told otherwise.** `quiz-gen`
   shrinks each component on its own. Values that constrain each other may stop
   high; `shrink-equal` coordinates equal values, but there is no general
@@ -119,7 +119,7 @@ authoritative behavior and recovery guidance.
   `requested-max` (10,000) or a budget, where the plain threshold decides.
   `++confidence` sets certainty from 1 in 10 to 1 in 10^15 (powers of ten
   only) and tolerance in whole percent. See
-  [reports, labels and coverage](engine-and-library.md#reports-labels-and-coverage).
+  [reports, labels and coverage](/docs/d/quiz/reference/engine-and-library#reports-labels-and-coverage).
 - **Labels are bounded and not shrunk per class.** At most 100 distinct labels
   and 100 table rows of at most 256 bytes; the run otherwise ends
   `%limited %labels`. Each label keeps its first passing example, unshrunk.
@@ -128,29 +128,29 @@ authoritative behavior and recovery guidance.
 - **Pinned source does not freeze the compiler.** Replay validates the engine
   version and pinned Clay source, but source pinning alone does not guarantee
   identical behavior across Kelvin or compiler changes. See
-  [property replay](suites-and-replay.md#property-replay).
+  [property replay](/docs/d/quiz/reference/suites-and-replay#property-replay).
 
 ## Scheduling and persistence
 
 - **Only one job runs at a time.** Other admitted jobs wait in a FIFO queue of
   at most 100 entries. Property slices and suite arms yield only after their
   current call returns. See
-  [scheduling, bounds and persistence](agent-api.md#scheduling-bounds-and-persistence).
+  [scheduling, bounds and persistence](/docs/d/quiz/reference/agent-api#scheduling-bounds-and-persistence).
 - **No state migrations yet.** An upgrade that changes the saved state's
   shape is refused with `%load-failed`. Run `|nuke %quiz`, which deletes run
   history, then commit again. Migrations are planned.
 - **Reload cancels unfinished work.** Completed records survive, but queued,
   building, running, shrinking and cancelling jobs become `%cancelled` with
   reason `%reload`; execution is never resumed. See
-  [scheduling, bounds and persistence](agent-api.md#scheduling-bounds-and-persistence).
+  [scheduling, bounds and persistence](/docs/d/quiz/reference/agent-api#scheduling-bounds-and-persistence).
 - **Retention is shared.** When a property finishes, its effective
   `retained-runs` can lower the cap applied to the complete run history and
   prune the oldest completed records, not only that property's records. See
-  [scheduling, bounds and persistence](agent-api.md#scheduling-bounds-and-persistence).
+  [scheduling, bounds and persistence](/docs/d/quiz/reference/agent-api#scheduling-bounds-and-persistence).
 - **An interrupted build has no source snapshot.** When the aborted event was
   starting a job, recording its snapshot rolls back too. The run's `request`
   still holds the draft text or path. See
-  [aborted events](agent-api.md#aborted-events-and-interrupted).
+  [aborted events](/docs/d/quiz/reference/agent-api#aborted-events-and-interrupted).
 
 ## HTTP and workbench
 
@@ -158,20 +158,20 @@ authoritative behavior and recovery guidance.
   or configuration inspection may await a reply. Another receives 503. A
   disconnected request retains that slot until a reply or the 30-second
   timeout; admission may already have happened, so inspect history before
-  retrying. See [suite arm discovery](http-api.md#suite-arm-discovery).
+  retrying. See [suite arm discovery](/docs/d/quiz/reference/http-api#suite-arm-discovery).
 - **An aborted inspection answers 500.** If configuration inspection or suite
   discovery is aborted by a CPU limit, Ctrl-C or memory exhaustion, Eyre
   replies 500 `crud!` with no structured diagnostic. Run the document as a
   draft to see the result. See
-  [inspect document configuration](http-api.md#inspect-document-configuration).
+  [inspect document configuration](/docs/d/quiz/reference/http-api#inspect-document-configuration).
 - **HTTP acknowledgement is not completion.** Run and replay return after
   correlated admission, and cancellation returns after acknowledgement. Poll
   the run record for its confirmed terminal state. There is no automatic
-  mutation retry. See [run and replay](http-api.md#run-and-replay) and
-  [history, status and cancellation](http-api.md#history-status-cancellation-and-deletion).
+  mutation retry. See [run and replay](/docs/d/quiz/reference/http-api#run-and-replay) and
+  [history, status and cancellation](/docs/d/quiz/reference/http-api#history-status-cancellation-and-deletion).
 - **The file wire serializes writes.** Only one save or delete may be pending;
   verification times out after 10 seconds. See the
-  [file wire](http-api.md#file-wire).
+  [file wire](/docs/d/quiz/reference/http-api#file-wire).
 - **Full rendered Help depends on `%docs`.** Without a Markdown-capable
   `%docs` app, the workbench provides only its built-in fallback summary. See
-  the [document workbench](workbench.md).
+  the [document workbench](/docs/d/quiz/reference/workbench).

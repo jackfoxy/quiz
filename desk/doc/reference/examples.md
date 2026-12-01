@@ -77,7 +77,7 @@ Select the seeded threshold's result and use **Replay exact property**. The
 replay should retain its seed, effective config, source hash and revision and
 reproduce both counterexamples and all counters. Editing the source tab marks
 the earlier result stale; replay still uses its recorded snapshot. See
-[replay semantics](engine-and-library.md#clay-context-seed-and-replay).
+[replay semantics](/docs/d/quiz/reference/engine-and-library#clay-context-seed-and-replay).
 
 ## Model-based queue examples
 
@@ -137,7 +137,7 @@ note and comparison follow the shrunk sample, not the original 3.
 
 ## Generator library examples
 
-Examples 16 to 20, 29 to 31 and 38 to 41 use [`quiz-gen`](engine-and-library.md#app-generator-library-quiz-gen).
+Examples 16 to 20, 29 to 31 and 38 to 41 use [`quiz-gen`](/docs/d/quiz/reference/engine-and-library#app-generator-library-quiz-gen).
 
 `16-sorted-insert` generates a sorted list and a value, inserts the value,
 and checks the result with `same` under `all`. It labels where the value
@@ -194,7 +194,7 @@ whole number and fewer decimal places, and the run ends at
 `[a=.~-1.2 b=.~-1 c=.~1]`. The default shrinker
 `quiz-auto`, the app's default without `++alts`, also uses `shrink-real`;
 the `quiz` library's shrinker would treat each double as a raw atom; see
-[limitations](limitations.md).
+[limitations](/docs/d/quiz/reference/limitations).
 
 `21-small-domain-allow` checks De Morgan's law for a `[? ?]` sample. Under
 the default `%mug` policy the run could accept at most four checks before
@@ -211,7 +211,7 @@ exceed the sample-byte limit.
 
 `25-counter-agent` and `26-counter-agent-bug` drive the agent in
 `desk/fixtures/quiz-harness/counter.hoon`
-through [`quiz-harness`](engine-and-library.md#agent-harness-quiz-harness). The agent
+through [`quiz-harness`](/docs/d/quiz/reference/engine-and-library#agent-harness-quiz-harness). The agent
 keeps a count and ignores an add above ten. The first property generates adds
 of 0 to 9 and resets, so model and agent agree; the second generates adds of
 up to 99, and the lost update shows as a mismatch. Its alts is `shrink-list`
@@ -232,7 +232,7 @@ of one key, so moving one copy alone would lose it.
 
 `34-typed-defaults` has no `++norn` and no `++alts`. Its sample is
 `[name=@t tags=(list @tas)]`, and the false claim is that a record never has
-more than two tags. [`quiz-auto`](engine-and-library.md#type-directed-defaults-quiz-auto)
+more than two tags. [`quiz-auto`](/docs/d/quiz/reference/engine-and-library#type-directed-defaults-quiz-auto)
 reads the type: the name is printable text and the tags a list of valid
 terms, up to 20. Two samples pass and the third fails. The default shrinker
 recognizes the list, deletes tags, empties the name and lowers each term
@@ -330,7 +330,7 @@ At `size-max 22`, 40 ends `limited` `sample-bytes` at the 17th sample.
 ## Labelled examples
 
 **Find examples for each label** over 100 passes, with each document's seed
-([labelled examples](engine-and-library.md#labelled-examples)). Tags and times render
+([labelled examples](/docs/d/quiz/reference/engine-and-library#labelled-examples)). Tags and times render
 as numbers: `%pop` 7.368.560, `%push` 1.752.397.168, `%put` 7.632.240,
 `%wait` 1.953.063.287, `%a` 97, `~s1` 18.446.744.073.709.551.616. Pinned in
 `test-labelled-examples` and `examples.spec.js`.
@@ -368,5 +368,5 @@ The intentional failures are outside `desk/tests/`. Running the complete
 regression suite therefore remains a passing check. The executable browser
 matrix is `tests/browser/examples.spec.js`; its `run.json` artifacts retain
 full source hashes, effective configurations, counters and outcomes for each
-example and the threshold replay. See the [reference](engine-and-library.md) for exact
+example and the threshold replay. See the [reference](/docs/d/quiz/reference/engine-and-library) for exact
 contracts, limits and library/app differences.

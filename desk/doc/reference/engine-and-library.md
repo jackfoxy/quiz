@@ -40,7 +40,7 @@ in `desk/examples/props/01-success.hoon`.
 A standalone gate is accepted by the `quiz` library, but is not an app
 document. Existing `test-*` cores use the saved-suite workflow instead.
 
-The [source-format contract](source-format.md) specifies the restricted Ford
+The [source-format contract](/docs/d/quiz/reference/source-format) specifies the restricted Ford
 prelude in detail. Supported groups, in order, are `/-`, `/+`, `/=`, `/*`;
 raw imports permit `%hoon`, `%txt`, `%noun` only. Cross-desk imports and other
 prelude runes are refused in the property document. Built dependencies use
@@ -213,7 +213,7 @@ each child `size - 1`, so size bounds depth and a tree can hold
 keeps one unit per node and splits the rest between the children, so a
 tree has at most size nodes. Passing size unchanged to both children would
 never terminate. Measured over 100 samples with each document's seed
-([examples](examples.md#size-as-a-budget)), 40's mean node count grows about
+([examples](/docs/d/quiz/reference/examples#size-as-a-budget)), 40's mean node count grows about
 five times for every 4 added to `size-max`, while 41's grows with
 `size-max` itself. Cap size with `size-max` or `capped`, and pass children a
 share with `scale` or a random split.
@@ -613,7 +613,7 @@ JSON. It answers "why did shrinking stop here?":
 
 Grouped by `%alts` row, the trace is a sequence of steps; every candidate in
 a step is judged against that row's `best`. The workbench shows it this way
-([workbench](workbench.md)). The oldest rows of a cut trace can belong to an
+([workbench](/docs/d/quiz/reference/workbench)). The oldest rows of a cut trace can belong to an
 alts call it no longer holds.
 
 Text is at most 160 bytes, cut with `...`. A rejected candidate is rendered
@@ -884,7 +884,7 @@ A snapshot contains context, path, exact source and its `shax` hash. A sample
 contains noun `value` and rendered `text`; durable records do not retain vase
 types. Invalid builds may have no effective settings or replay inputs.
 
-The [JSON representation](http-api.md) uses `outcome` instead of Hoon `result`,
+The [JSON representation](/docs/d/quiz/reference/http-api) uses `outcome` instead of Hoon `result`,
 flattened `counts`, a separate `distribution`, a source `kind`, and
 `sample-metrics`. Evidence uses `text`
 and `noun-jam` (jammed noun rendered as `@uv`) instead of a raw JSON noun.
@@ -997,7 +997,7 @@ Only arm-level metrics are available. A suite has no controlled property seed,
 accepted/dropped sample counts or structured property counterexamples. Console
 output from a library check inside a test is not converted into sample metrics.
 The app refuses scries during arms, whereas stock `-test` forwards them; not
-every state-dependent suite is compatible. See [suite details](suites-and-replay.md).
+every state-dependent suite is compatible. See [suite details](/docs/d/quiz/reference/suites-and-replay).
 
 The three example suites live under `tests/examples`. Intentional
 teaching failures live under `examples/failing`, outside the regression
@@ -1025,7 +1025,7 @@ seed/config and engine version. Exact replay validates them, rebuilds the
 stored text using original imports, and restores effective inputs. It does
 not reload changed current source, use new entropy or silently adopt a new
 engine version. A missing/pruned run, absent replay inputs, incompatible engine,
-missing revision or changed hash is reported. See [replay contract](suites-and-replay.md).
+missing revision or changed hash is reported. See [replay contract](/docs/d/quiz/reference/suites-and-replay).
 Same seed alone is insufficient if source, imports, config or engine changes.
 Cross-Kelvin/compiler replay is not guaranteed by pinning the source revision.
 
@@ -1050,8 +1050,8 @@ changes cannot lose the case. The copied core does not follow later edits to
 the document; imported code is not copied, so a fix in an imported library
 makes it pass. The text is checked to parse at the record's context; the
 real build is the saved suite's. See
-[`regression`](http-api.md#regression-suite) and
-[chapter 8](../users-guide.md#save-a-counterexample-as-a-regression).
+[`regression`](/docs/d/quiz/reference/http-api#regression-suite) and
+[chapter 8](/docs/d/quiz/users-guide#save-a-counterexample-as-a-regression).
 
 ### Gall, HTTP and persistence
 
@@ -1060,7 +1060,7 @@ real build is the saved suite's. See
 `/runs`, `/run/<id>` or `/timeouts`. Scries are `/x/runs`, `/x/summaries`, `/x/run/<id>`,
 `/x/limits`, `/x/version`, `/x/timeouts`; Gall paths use dotted Hoon
 `@ud` formatting where needed. Exact types, examples and authorization are in
-[the agent API](agent-api.md).
+[the agent API](/docs/d/quiz/reference/agent-api).
 
 `%quiz-web` serves public shell/assets at `/apps/quiz/`; `POST /api` and
 `POST /files` require an authenticated local session. API operations are
@@ -1071,7 +1071,7 @@ returns admission acknowledgement, not immediate confirmation of termination.
 `delete` removes one completed record and `clear` every completed record;
 queued and active work is never deleted. Mutations are never retried
 automatically.
-[HTTP fields/routes/errors](http-api.md) are the wire-format authority.
+[HTTP fields/routes/errors](/docs/d/quiz/reference/http-api) are the wire-format authority.
 
 One job runs at a time with a FIFO queue. Property slices execute bounded
 engine steps; suite slices execute one arm. A property slice also ends when it
@@ -1079,7 +1079,7 @@ first finds a counterexample. Cancellation takes effect at a boundary between
 returning calls; queued work can cancel immediately. An event aborted by a CPU
 limit, Ctrl-C or memory exhaustion finishes the job it was running as
 `%interrupted` and is never retried
-([details](agent-api.md#aborted-events-and-interrupted)). History
+([details](/docs/d/quiz/reference/agent-api#aborted-events-and-interrupted)). History
 pruning removes oldest submitted completed records and preserves pending work.
 The effective retention cap applies when its property finishes; suites/reload
 use the default. IDs remain monotonic across delete/clear.
@@ -1127,8 +1127,8 @@ created a run: inspect history before retrying. The UI does not invent progress.
 
 Ace adds editing bindings such as undo/redo and search; Settings selects the
 default or Vim keymap. Replay and cancel have no shortcut: they act on a
-selected run. [Quiz keys](../keyboard/quiz-keys.md) explains why Open is Alt-O.
-The [workbench guide](workbench.md) describes editing and dirty protection.
+selected run. [Quiz keys](/docs/d/quiz/keyboard/quiz-keys) explains why Open is Alt-O.
+The [workbench guide](/docs/d/quiz/reference/workbench) describes editing and dirty protection.
 
 ### Timeout policy (`on-timeout`)
 
@@ -1237,6 +1237,6 @@ changing the `%quiz-action` interface or durable schema.
 For maintainers, after release, changes to deterministic
 generation/evaluation/shrinking or default semantics require an
 engine-version bump; before release the version stays `%quiz-engine-1`.
-Keep the `quiz` library, its generator and copied urui files unchanged. The [example catalog](examples.md) records
+Keep the `quiz` library, its generator and copied urui files unchanged. The [example catalog](/docs/d/quiz/reference/examples) records
 verified outcomes; regression and browser checks live under `desk/tests/` and
 `tests/browser/` in the repository.

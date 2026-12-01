@@ -222,7 +222,7 @@ Size is an argument to the generator, not a universal list length. The default s
 
 ### Size is a budget
 
-Each generator decides what size buys: a magnitude, a length, a depth, or nothing. Magnitude is cheap in Hoon, because atoms are unbounded; unlike a fixed-width integer in Rust's `quickcheck`, a value of a million is just 20 bits. Lengths and recursion are where size gets expensive, because they multiply. The [size table](reference/engine-and-library.md#default-generation-size-and-duplicates) lists what size means for each generator.
+Each generator decides what size buys: a magnitude, a length, a depth, or nothing. Magnitude is cheap in Hoon, because atoms are unbounded; unlike a fixed-width integer in Rust's `quickcheck`, a value of a million is just 20 bits. Lengths and recursion are where size gets expensive, because they multiply. The [size table](/docs/d/quiz/reference/engine-and-library#default-generation-size-and-duplicates) lists what size means for each generator.
 
 1. Run `props/40-tree-depth-budget`. Its tree norn gives each child the whole budget less one, so size limits the depth but every level can double the nodes. Under **Distribution**, the `depth` table shows 84 of 100 trees at the full depth of 12, and the `nodes` table shows trees of up to 1,024 nodes.
 2. Run `props/41-tree-divided-budget`. Each node keeps one unit of size and splits the rest between its children at random. No tree has more than 12 nodes, and depths spread from 0 to 9.
@@ -871,16 +871,16 @@ The access audit, `tests/browser/workbench-access-audit.md` in the repository, l
 
 The implementation and public contracts take precedence over this guide. It draws on the [workbench documentation][workbench], [source format][source-format], [reference][reference], [example catalog][examples], [suite/replay contract][suites], [HTTP API][http-api], [Gall API][agent-api], [limitations][limitations], local verification records, and the examples themselves. It borrows its progressive teaching structure from Obelisk's user's guide, not Obelisk's commands or UI behavior.
 
-[reference]: reference/engine-and-library.md
-[configuration]: reference/engine-and-library.md#configuration-and-limits
-[workbench]: reference/workbench.md
-[source-format]: reference/source-format.md
-[examples]: reference/examples.md
-[suites]: reference/suites-and-replay.md
-[http-api]: reference/http-api.md
-[agent-api]: reference/agent-api.md
-[limitations]: reference/limitations.md
-[keys]: keyboard/quiz-keys.md
+[reference]: /docs/d/quiz/reference/engine-and-library
+[configuration]: /docs/d/quiz/reference/engine-and-library#configuration-and-limits
+[workbench]: /docs/d/quiz/reference/workbench
+[source-format]: /docs/d/quiz/reference/source-format
+[examples]: /docs/d/quiz/reference/examples
+[suites]: /docs/d/quiz/reference/suites-and-replay
+[http-api]: /docs/d/quiz/reference/http-api
+[agent-api]: /docs/d/quiz/reference/agent-api
+[limitations]: /docs/d/quiz/reference/limitations
+[keys]: /docs/d/quiz/keyboard/quiz-keys
 
-[generator-characteristics]: reference/engine-and-library.md#measured-generator-characteristics
-[timeout-policy]: reference/engine-and-library.md#timeout-policy-on-timeout
+[generator-characteristics]: /docs/d/quiz/reference/engine-and-library#measured-generator-characteristics
+[timeout-policy]: /docs/d/quiz/reference/engine-and-library#timeout-policy-on-timeout

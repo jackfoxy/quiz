@@ -77,12 +77,9 @@ lists each module's entry points.
 - **urui copies.** Never edit a urui copy here. Make the change in the urui
   repository, test it there, re-copy every changed file by hand, and update the
   pin below.  `bin/verify-sync.sh` reports drift against the urui checkout.
-  Pinned source: **obelisk `c0626d4`**, not the urui repository.  urui's own
-  working tree is *behind* its consumers -- it lacks dialog dragging,
-  `refresh-tree`, the conflict gate and the three shared key documents -- so
-  the shipped set is whatever obelisk, graph-viz and heathcliff carry, and
-  those three agree file for file, except one graph-viz Help entry in
-  `doubles/fetch.js`.  Re-pin to urui once it catches up.
+  Pinned source: **urui `b51e9f0`**, recorded in `.urui-sync.json`. The
+  shared files here match that commit exactly; obelisk, graph-viz and
+  heathcliff carry the same set. Re-pin when urui next changes.
 - **No secrets or machine paths** in committed files. Use `<pier>`, `<vere>`
   and `QUIZ_*` environment variables as placeholders.
 - **Disposable ships only.** Develop and test on a fake ship. Never install on,
@@ -134,24 +131,20 @@ urui drift check, against the pinned source rather than urui's working
 tree:
 
 ```sh
-npm run test:sync          # bin/verify-sync.sh --strict, vs ../urui
+npm run test:sync          # bin/verify-consumers.sh, vs ../urui
 for f in desk/sur/urui.hoon desk/lib/urui-*.hoon desk/tests/lib/urui-*.hoon \
     desk/doc/keyboard/ace-keys.md desk/doc/keyboard/modal-keys.md \
     desk/doc/keyboard/key-policy.md \
     tests/browser/chords.js tests/browser/shortcut-conflicts.test.js \
     tests/browser/vim-chords.json \
     tests/browser/ace-win-linux-shortcuts.json tests/browser/doubles/*; do
-  cmp -s "../obelisk/$f" "$f" || echo "drift: $f"
+  cmp -s "../urui/$f" "$f" || echo "drift: $f"
 done
 ```
 
-The second loop is the one that matters while the pin is a consumer:
-`npm run test:sync` compares against urui, which is behind, so it reports
-every file where urui has yet to catch up.  `tests/browser/chords.js` and
-`shortcut-conflicts.test.js` carry one quiz-driven change that is not yet
-upstream -- the conflict gate follows a web library's `/*` javascript
-imports, which only this desk uses -- so those two are expected to differ
-until the change lands in urui and the other three re-sync.
+The loop compares against urui's checkout at the pinned commit. Run it
+after `git -C ../urui checkout b51e9f0` if urui has moved on; otherwise
+any difference is drift to fix by re-copying from urui.
 
 Also run `git diff --check` and `find desk -type l` (expect no symlinks).
 

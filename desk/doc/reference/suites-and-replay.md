@@ -126,5 +126,5 @@ one arm, `test-counterexample`, requires the fate to pass the shrunk
 counterexample. The sample is `cue`d from its recorded jam, so no seed,
 norn or engine version is involved. `proof:quiz-regression` decides which
 records qualify. The contract is in the
-[reference](engine-and-library.md#clay-context-seed-and-replay) and the HTTP op in
-[`regression`](http-api.md#regression-suite).
+[reference](/docs/d/quiz/reference/engine-and-library#clay-context-seed-and-replay) and the HTTP op in
+[`regression`](/docs/d/quiz/reference/http-api#regression-suite).

@@ -8,9 +8,9 @@ The desk targets `%zuse 408`. Its application engine is `%quiz-engine-1`.
 Copyright 2026 Jack Fox. Quiz uses the **MIT+n** license; read the complete license in the repository's LICENSE file for its terms. Vendored components retain their own notices.
 
 - Source repository and issues: `github.com/jackfoxy/quiz`
-- [User's guide](users-guide.md)
-- [Reference](reference/engine-and-library.md)
-- [Examples](reference/examples.md)
+- [User's guide](/docs/d/quiz/users-guide)
+- [Reference](/docs/d/quiz/reference/engine-and-library)
+- [Examples](/docs/d/quiz/reference/examples)
 
 For a reproducible property issue, retain the exact source/import revision,
 effective configuration and seed, engine version, diagnostics and original
@@ -32,4 +32,4 @@ a Markdown-capable `%docs` app supplies rendered help pages.
 The editor bundles **Ace 1.44.0**, copyright 2010 Ajax.org B.V., under its BSD
 license. The bundled Ace license text, `desk/web/ace/license.txt`, is also served at `/apps/quiz/ace/license.txt`.
 Settings selects the default or Vim keymap; see
-[Keyboard shortcuts](keyboard/quiz-keys.md).
+[Keyboard shortcuts](/docs/d/quiz/keyboard/quiz-keys).

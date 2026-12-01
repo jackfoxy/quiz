@@ -39,7 +39,7 @@ test('rendered help routes, repository links and restored tabs', async ({page}, 
   }
   await page.locator('#help').click();
   await expect(page.locator('#docs-help-content')).toBeVisible();
-  await page.locator('#docs-help-nav').getByText("User's Guide",{exact:true}).click();
+  await page.locator('#docs-help-nav').getByText('Users Guide',{exact:true}).click();
   const guide = page.frameLocator('iframe[title="User\'s Guide documentation"]');
   await expect(guide.locator('main h1')).toHaveText("Quiz user's guide");
   const external = guide.getByRole('link',{name:'normalizing',exact:true});
@@ -50,15 +50,23 @@ test('rendered help routes, repository links and restored tabs', async ({page}, 
   const [popup] = await Promise.all([page.waitForEvent('popup'), external.click()]);
   await popup.close();
   await expect(guide.locator('main h1')).toHaveText("Quiz user's guide");
+  //  doc.toc's x-docs-version versions every Help address, so a reload
+  //  after an update cannot be answered from a cache.
+  const version = await page.evaluate(async () => (await fetch('/apps/quiz/doc.toc',
+    {cache:'no-store'})).headers.get('x-docs-version'));
+  expect(version).toMatch(/^0v/);
+  const query = `?v=${encodeURIComponent(version)}`;
+  await expect(page.locator('iframe[title="User\'s Guide documentation"]'))
+    .toHaveAttribute('src',`/docs/d/quiz/users-guide${query}`);
   await expect(guide.getByRole('link',{name:'reference',exact:true}).first())
-    .toHaveAttribute('href','/docs/d/quiz/reference/engine-and-library');
+    .toHaveAttribute('href',`/docs/d/quiz/reference/engine-and-library${query}`);
   await guide.getByRole('link',{name:'reference',exact:true}).first().click();
   await expect(guide.locator('main h1')).toHaveText('Quiz engine and library');
   await page.locator('#help').click();
   await page.locator('#docs-help-nav').getByText('Reference',{exact:true}).click();
   await page.locator('#docs-help-nav').getByText('Engine and Library',{exact:true}).click();
   await page.locator('#help').click();
-  await page.locator('#docs-help-nav').getByText("User's Guide",{exact:true}).click();
+  await page.locator('#docs-help-nav').getByText('Users Guide',{exact:true}).click();
   await page.locator('#help').click();
   await page.locator('#docs-help-nav').getByText('Keyboard Shortcuts',{exact:true}).click();
   await page.locator('#docs-help-nav').getByText('Quiz Keys',{exact:true}).click();

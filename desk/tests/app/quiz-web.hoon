@@ -93,10 +93,11 @@
   ==
 ::
 ++  test-assets-public
+  ::  doc.toc is left out: see +test-docs-version.
   ^-  tang
   =/  urls=(list @t)
     :~  '/apps/quiz'  '/apps/quiz/'  '/apps/quiz/app.js?x=1'
-        '/apps/quiz/doc.toc'  '/apps/quiz/favicon.png'
+        '/apps/quiz/favicon.png'
         '/apps/quiz/quiz.png'
         '/apps/quiz/ace/ace.js'  '/apps/quiz/ace/theme-github.js'
         '/apps/quiz/ace/theme-monokai.js'
@@ -133,6 +134,18 @@
     (expect !>(=(~ !<((unit octs) q.cage.p.i.data))))
     (expect-eq !>(200) !>((status stale)))
   ==
+::
+++  test-docs-version
+  ::  Only doc.toc names the docs version; app.js never does. GET doc.toc
+  ::  is not exercised: its %cz scry at the test bowl's ship and case can
+  ::  block, which no virtualization catches, and that kills `-test`.
+  ::  The stamp itself is tested as +docs-versioned in urui-http.
+  ^-  tang
+  =/  req  (request %'GET' '/apps/quiz/app.js' ~)
+  =/  js
+    %+  get-header:http  'x-docs-version'
+    headers:(header -:(poke req(authenticated |)))
+  (expect-eq !>(~) !>(js))
 ::
 ++  test-auth-before-method-body-and-path
   ^-  tang

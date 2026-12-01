@@ -1,8 +1,8 @@
 # Quiz HTTP API
 
 `%quiz-web` serves `/apps/quiz` on the `%quiz` desk. The compiled urui
-[workbench](workbench.md) provides editing, run controls and confirmed results.
-The engine's [typed API](agent-api.md) remains available to Gall clients.
+[workbench](/docs/d/quiz/reference/workbench) provides editing, run controls and confirmed results.
+The engine's [typed API](/docs/d/quiz/reference/agent-api) remains available to Gall clients.
 
 ## Routes and authorization
 
@@ -33,6 +33,11 @@ Public GET responses are built once per commit. Each carries an `etag` and
 `cache-control: no-cache`, so the browser revalidates on every load; a
 matching `If-None-Match` returns 304 with no body. A commit that changes an
 asset changes its `etag`.
+
+`/doc.toc` also carries `x-docs-version`, the Clay hash of the desk's `/doc`
+tree. The workbench appends it as `?v=` to every Help page address under
+`/docs/d/quiz/`, so after an update that changes the docs, a plain reload
+fetches new pages from `%docs` instead of a browser or Eyre cache.
 
 Eyre uses a guest ship identity for anonymous HTTP, so its response watches and
 HTTP request mark accept guests. Private commands require both Eyre's
@@ -122,7 +127,7 @@ document's configuration or engine defaults.
 {"op":"replay","id":"42"}
 ```
 
-An optional `mode` asks for a [generator preview](engine-and-library.md#generator-preview)
+An optional `mode` asks for a [generator preview](/docs/d/quiz/reference/engine-and-library#generator-preview)
 instead of a run:
 
 ```json
@@ -134,7 +139,7 @@ is at most 1,000; the first 100 samples are returned as rows. A preview has no b
 duplicate budgets in `config` are ignored, while sizes, the duplicate policy
 and byte bounds apply. Suites cannot be previewed.
 
-A [labelled-example search](engine-and-library.md#labelled-examples) finds each
+A [labelled-example search](/docs/d/quiz/reference/engine-and-library#labelled-examples) finds each
 label's smallest example over `count` passing samples, at most the conf's
 `requested-max`:
 
@@ -164,7 +169,7 @@ retrying.
 {"op":"regression","id":"42"}
 ```
 
-Builds the [regression suite](engine-and-library.md#clay-context-seed-and-replay) for
+Builds the [regression suite](/docs/d/quiz/reference/engine-and-library#clay-context-seed-and-replay) for
 a finished property run and returns it. Nothing is written, admitted or
 built:
 
@@ -273,7 +278,7 @@ Outcome `kind` is `passed`, `uncovered`, `passed-unexpectedly`, `failed`,
   `examples` and `coverage`.
 - `uncovered`: `shortfalls`, `examples` and `coverage`. A `coverage` row is
   `{"mode","label","table","hits","total","got","want","met","low","high","decision"}`
-  for every requirement, met or not ([coverage report](engine-and-library.md#reports-labels-and-coverage)):
+  for every requirement, met or not ([coverage report](/docs/d/quiz/reference/engine-and-library#reports-labels-and-coverage)):
   `got` and `want` are whole percents; `low` and `high` are the Wilson bounds
   as percent numbers with two decimals, null outside `%confident` or without
   samples; `decision` is null outside `%confident`, else `{"kind"}` with
@@ -335,7 +340,7 @@ Evidence `trace` is the shrink trace, oldest step first, at most
 exceed JavaScript's exact integer range; `weight` is `null` for `visited`.
 `text` is the rendered candidate, at most 160 bytes, or `null` for `heavier`,
 `visited` and a candidate that failed to render. See the
-[reference](engine-and-library.md#alts-and-shrinking).
+[reference](/docs/d/quiz/reference/engine-and-library#alts-and-shrinking).
 
 ### Suite arm discovery
 

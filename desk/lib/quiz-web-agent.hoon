@@ -194,7 +194,10 @@
           ['cache-control' 'no-cache']
       ==
     =?  data.payload  fresh  ~
-    [(give:uhttp id payload) this]
+    ?.  =('/apps/quiz/doc.toc' url)  [(give:uhttp id payload) this]
+    ::  A failed scry omits the version; tests never GET doc.toc.
+    =/  hash  (mole |.(.^(@uvI %cz (en-beam byk.bowl /doc))))
+    [(give:uhttp id (docs-versioned:uhttp payload hash)) this]
   ?.  &(authenticated.req =(src.bowl our.bowl))
     [(refuse id 401 'authentication-required') this]
   =/  handled  (private-http id req url)

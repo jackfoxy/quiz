@@ -25,7 +25,7 @@ A view's files list at once, in folders that start below the desk and
 revision; in **Apps**, selecting a desk lists it. In `%quiz`,
 `examples/props` holds passing property documents, `examples/failing`
 intentional failures and `tests/examples` existing suites (see the
-[example catalog](examples.md)). Every desk, in either view, shows
+[example catalog](/docs/d/quiz/reference/examples)). Every desk, in either view, shows
 `data/`, the place for your own documents, even before it holds any. The revision box opens
 at the desk's head, marked by a green `now`; ▴, ▾ and the Up and Down keys
 step one revision, and a typed number takes effect on Enter. A number outside 1 to the head is refused. Each desk keeps the
@@ -85,7 +85,7 @@ a newly recorded seed. **Read document conf** previews those settings.
 Overriding any of these fields preserves every other document budget. A seed
 uses Hoon `@uv` notation, for example `0v123`. A largest size of 0 removes the
 cap. **Repeated samples** chooses the
-[duplicates policy](engine-and-library.md#default-generation-size-and-duplicates):
+[duplicates policy](/docs/d/quiz/reference/engine-and-library#default-generation-size-and-duplicates):
 skip a repeated mug, skip only an equal sample, or evaluate every sample.
 **More limits** folds away the other configuration fields: the attempts,
 drops and duplicates budgets, **On timeout**, and each of the twelve bounds.
@@ -95,7 +95,7 @@ fill the others; the other fields need no build. Suite execution has no
 controlled seed or property sample counters; those controls are disabled.
 
 **Find examples for each label**, beside **Preview samples**, runs a
-[labelled-example search](engine-and-library.md#labelled-examples) over **Find
+[labelled-example search](/docs/d/quiz/reference/engine-and-library#labelled-examples) over **Find
 examples over passing samples** passes (blank means 100; at most the
 conf's `requested-max`). The result lists each label's smallest example,
 its weight, shrink steps, candidates tried and how its shrink ended
@@ -122,14 +122,14 @@ where the duplicate policy would skip it), followed by **First sample's
 shrink candidates**. Requested checks are ignored; suites cannot be
 previewed. A preview is kept in history like a run; it cannot be replayed,
 and **Rerun request** previews again. See the
-[reference](engine-and-library.md#generator-preview).
+[reference](/docs/d/quiz/reference/engine-and-library#generator-preview).
 
 A passed or uncovered run with `++cover` or `++cover-table` shows
 **Coverage requirements**: one row per requirement, met or not, with hits of
 total, observed and required percent, whether it is met, and under
 `%confident` the Wilson bounds and decision (established, refuted,
 undecided, or plain threshold with the reason). A line under the table gives
-the meaning of each mode present ([coverage report](engine-and-library.md#reports-labels-and-coverage)).
+the meaning of each mode present ([coverage report](/docs/d/quiz/reference/engine-and-library#reports-labels-and-coverage)).
 
 Results show only confirmed server status, effective configuration and seed,
 counters, diagnostics, and original/shrunk counterexamples. A property run
@@ -153,7 +153,7 @@ suite that fails until the bug is fixed. It opens unsaved as
 under `data` in `%quiz`, and the tab selects the new revision for
 **Run saved suite**. It is disabled
 for suites, expected failures and runs without a counterexample; see
-[chapter 8](../users-guide.md#save-a-counterexample-as-a-regression).
+[chapter 8](/docs/d/quiz/users-guide#save-a-counterexample-as-a-regression).
 An error after a counterexample, such as a crashing shrinker, shows its
 **Error cause** above the retained counterexamples and their failure. The
 **Record** disclosure shows the submitted request, created, updated and
@@ -183,7 +183,7 @@ elsewhere at once. A hidden page does not poll and refreshes when shown. **Cance
 that never returns hits its CPU limit, or can be stopped with Ctrl-C in the
 Vere terminal; the result shows **interrupted**, with the stage, any
 counterexample found so far, and the suite arm. See
-[aborted events](agent-api.md#aborted-events-and-interrupted).
+[aborted events](/docs/d/quiz/reference/agent-api#aborted-events-and-interrupted).
 
 Help includes a short offline summary. Install `%docs` for the full help
 site and reference.
