@@ -25,7 +25,7 @@ for (const id of ['quiz-editor', 'document-location',
   env.elements[`#${id}`] = node;
   env.document.body.append(node);
 }
-// As urui's shell: the first view is shown, Apps hidden.
+// As urui's shell: the first view is shown, Desks hidden.
 env.elements['#apps-panel'].hidden = true;
 env.window.ace = ace;
 env.window.quizAceAssets = aceAssets;
@@ -194,15 +194,15 @@ const el = (id) => env.document.getElementById(id);
   }
   runtime.session.save();
   const saved = JSON.parse(env.saved.get('quiz.session'));
-  // clayContext is the Apps view's: any desk but %quiz.
+  // clayContext is the Desks view's: any desk but %quiz.
   assert.deepEqual(saved.clayContext, scenario === 'restore'
     ? {desk: 'base', revision: '9'} : {desk: 'base', revision: '10'});
   const options = el('apps-desk').children.map((option) => option.value);
   assert.deepEqual(options, ['base']);
   assert(!el('clay-desk'), 'Properties and suites has no desk list');
-  // Apps shows data/ too, though %base has no indexed files here.
+  // Desks shows data/ too, though %base has no indexed files here.
   const shownTexts = (node) => [node.textContent, ...(node.children || []).flatMap(shownTexts)];
-  assert(shownTexts(el('apps-tree')).includes('data'), 'Apps shows data/');
+  assert(shownTexts(el('apps-tree')).includes('data'), 'Desks shows data/');
   assert(requests.some((req) => req.op === 'properties' && req.desk === 'quiz'));
   assert(requests.some((req) => req.op === 'properties'
     && req.desk === saved.clayContext.desk

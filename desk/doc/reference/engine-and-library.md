@@ -1094,7 +1094,7 @@ selection and layout. Clearing it loses unsaved buffers, not server history.
 ### Workbench and shortcuts
 
 **Properties and suites** lists the property documents, suites and quiz
-suites of `%quiz` at a chosen revision, and **Apps** those of any other
+suites of `%quiz` at a chosen revision, and **Desks** those of any other
 desk; in `%quiz` see `examples/props`,
 `examples/failing` and `tests/examples`. At `now` files save into that desk;
 a numbered revision is read-only and saves to the same path at `now`. No

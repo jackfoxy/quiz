@@ -87,10 +87,10 @@ test('a numbered revision saves to now; Properties and suites; fallback help', a
     .toHaveText(`clay/quiz/${rev}/tests/examples/02-boxcar/hoon (saves to now)`);
   await expect(page.locator('#properties-tab')).toHaveText('Properties and suites');
   await expect(page.locator('[data-explorer-view]')).toHaveCount(2);
-  // Properties and suites is %quiz alone; Apps lists every other desk.
+  // Properties and suites is %quiz alone; Desks lists every other desk.
   await expect(page.locator('#properties-panel .clay-desk-name')).toHaveText('%quiz');
   await expect(page.locator('#clay-desk')).toHaveCount(0);
-  await page.getByRole('tab', {name: 'Apps'}).click();
+  await page.getByRole('tab', {name: 'Desks'}).click();
   await expect(page.locator('#apps-desk option[value="quiz"]')).toHaveCount(0);
   await expect(page.locator('#apps-desk option')).not.toHaveCount(0);
   await expect(page.locator('#apps-state')).toContainText('quiz suites');

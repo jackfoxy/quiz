@@ -12,8 +12,8 @@ run as **interrupted**. A property document's `++within` can lower its own
 property call limit below the Settings value, never raise it.
 
 The explorer has two views of the same kind: **Properties and suites**
-shows `%quiz`, and **Apps** shows any other local desk, chosen from its
-**Desk** list. They list the only kind of file the workbench opens or
+shows `%quiz`, and **Desks** shows any other local desk, chosen from its
+desk list. They list the only kind of file the workbench opens or
 saves. A property document imports `quiz-engine` on a `/+` prelude line, under any face, and declares a
 `++  fate` arm at the start of a line. Otherwise a file that imports `test`
 on a `/+` line and has a `++  test-` arm at the start of a line is a suite,
@@ -22,7 +22,7 @@ lines also import `quiz`, `quiz-auto` or `quiz-engine`. Any other file is
 neither listed, opened nor saved.
 
 A view's files list at once, in folders that start below the desk and
-revision; in **Apps**, selecting a desk lists it. In `%quiz`,
+revision; in **Desks**, selecting a desk lists it. In `%quiz`,
 `examples/props` holds passing property documents, `examples/failing`
 intentional failures and `tests/examples` existing suites (see the
 [example catalog](/docs/d/quiz/reference/examples)). Every desk, in either view, shows

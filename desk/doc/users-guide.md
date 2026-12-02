@@ -42,7 +42,7 @@ Install Quiz (see the README's Installation section) on a development ship, idea
 
 With `%quiz` and `%quiz-web` running, sign in and open the **Quiz** tile or `/apps/quiz/`.
 
-The explorer has two views. **Properties and suites** shows `%quiz`, and **Apps** any other local desk, chosen from its **Desk** list. Choose a revision; the view lists that desk's property documents, suites and quiz suites in folders. It opens at `%quiz` `now`, where `examples/props` holds passing properties, `examples/failing` intentionally failing ones, `tests/examples` the bundled suites, and `data` your own documents. Only property documents and suites can be opened or saved; no other file appears.
+The explorer has two views. **Properties and suites** shows `%quiz`, and **Desks** any other local desk, chosen from its desk list. Choose a revision; the view lists that desk's property documents, suites and quiz suites in folders. It opens at `%quiz` `now`, where `examples/props` holds passing properties, `examples/failing` intentionally failing ones, `tests/examples` the bundled suites, and `data` your own documents. Only property documents and suites can be opened or saved; no other file appears.
 
 The document editor holds your source. The run controls below it choose what to execute. **Run results** holds server-confirmed history and the selected run's evidence. Each document tab has its own run settings.
 
@@ -653,7 +653,7 @@ An unsuccessful returning arm does not stop later arms. The overall suite passes
 
 The workbench reports suite arm counts, not property sample counts hidden inside library calls. Seed and exact property replay are unavailable for suites; use **Rerun request**. A suite requiring live scries can work with Dojo's `-test` yet fail under the app runner's refusing scry gate.
 
-To extend your `guide/regression`, edit it, **Save**, **Use latest revision**, discover, and run again. There is no draft-suite mode. A suite listed in **Properties and suites** or **Apps** runs directly.
+To extend your `guide/regression`, edit it, **Save**, **Use latest revision**, discover, and run again. There is no draft-suite mode. A suite listed in **Properties and suites** or **Desks** runs directly.
 
 ## 18. Use other Clay contexts and imports
 
@@ -661,7 +661,7 @@ Each property runs with a dependency/source desk and a pinned revision. The draf
 
 To browse indexed properties and suites:
 
-1. **Properties and suites** lists `%quiz`; in **Apps**, select another desk. Its files list at once, at the desk's head, marked `now`.
+1. **Properties and suites** lists `%quiz`; in **Desks**, select another desk. Its files list at once, at the desk's head, marked `now`.
 2. To pin an older revision, step with ▴ and ▾ (or Up and Down), or type a positive decimal revision and press Enter. The list follows. **Now** on the context menu of the box or any listed row returns to the head.
 3. Select a listed file, or right-click it and choose **Open**, or **Open and run** to run it at once with its tab's run settings. Files are listed in folders below the desk and revision. Suites are marked “(suite)” and quiz suites “(quiz suite)”.
 4. Inspect its source and pinned context, or edit it and run the draft. At `now`, **Save** writes into that desk. A file from a numbered revision saves to the same path at `now`; **Save As** chooses another path, typed as `<desk>/<path>` with no revision, and saves it at `now`.
@@ -852,7 +852,7 @@ The `quiz` library has different counting and stopping semantics. Drops count to
 | Saved-suite discovery and named/all arms | Run controls | Available for openable saved suites |
 | CPU limits and document call limit | Settings and `++within` | Available |
 | Queue observation, cancellation and history refresh | Result controls | Available; cancellation waits for a scheduling boundary |
-| Browse and save properties and suites on any desk, at now or a numeric revision | Properties and suites (`%quiz`), Apps (other desks) | Available; a numeric revision saves to now |
+| Browse and save properties and suites on any desk, at now or a numeric revision | Properties and suites (`%quiz`), Desks (other desks) | Available; a numeric revision saves to now |
 | Advance a saved tab's revision | Use latest revision | Available |
 | Open or save a file that is not a property document or suite | — | Refused |
 | Date/label revision selection | Pinned revision | Available; Properties and suites browsing stays numeric |

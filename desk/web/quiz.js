@@ -87,7 +87,7 @@
     browse: async (scope) => {
       if (scope.length === 1 && scope[0] === 'clay') {
         const name = chosen().name();
-        if (!headOf(name)) throw new Error('Choose a desk in Apps.');
+        if (!headOf(name)) throw new Error('Choose a desk in Desks.');
         // The Save As list is the desk's files at now, without the case:
         // the chooser's paths are <desk>/<path>, and saves land at now.
         if (saveListing) {
@@ -284,9 +284,9 @@
       throw error;
     } finally { clearTimeout(timeout); }
   }
-  // ---- Properties and suites, Apps ---------------------------------------
+  // ---- Properties and suites, Desks ---------------------------------------
   //  Two explorer views of one kind: Properties and suites shows %quiz;
-  //  Apps shows any other desk, chosen from its list.  A revision chooses
+  //  Desks shows any other desk, chosen from its list.  A revision chooses
   //  the context; its property documents, suites and quiz suites are
   //  listed below as a tree after heathcliff's explorer, its folders
   //  starting below the desk and revision.  At the head the paths say
@@ -438,7 +438,8 @@
   //  but %quiz.  Its ids are `prefix`-desk, -revision, -newer, -older and
   //  -state; urui made `panel` and `tree`.
   function clayView({prefix, panel, tree, fixed}) {
-    const desk = fixed ? null : make('select', {id: `${prefix}-desk`});
+    const desk = fixed ? null
+      : make('select', {id: `${prefix}-desk`, 'aria-label': 'Desk'});
     //  The revision box, after heathcliff's: `now` sits left, green, while
     //  the box holds the desk's head; ▴ ▾ and the arrow keys step.
     const now = make('span', {class: 'clay-now', text: 'now', 'aria-hidden': 'true'});
@@ -454,7 +455,7 @@
     const selector = make('span', {class: 'clay-case'}, field, newer, older);
     const named = fixed
       ? [make('p', {class: 'clay-desk-name', text: `%${fixed}`})]
-      : [make('label', {for: `${prefix}-desk`, text: 'Desk'}), desk];
+      : [desk];
     const controls = make('div', {class: 'clay-controls'}, ...named,
       make('label', {for: `${prefix}-revision`, text: 'Revision'}), selector, state);
     const host = byId(tree);
@@ -469,7 +470,7 @@
         revision.select();
       },
       state: (text) => { state.textContent = text; },
-      //  fills an Apps list from the desks, keeping `selected` if it can
+      //  fills a Desks list from the desks, keeping `selected` if it can
       fill(selected) {
         if (fixed) return;
         desk.replaceChildren();

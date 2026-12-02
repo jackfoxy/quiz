@@ -131,13 +131,13 @@
 ::
 ++  reference-pane
   ::  Two explorer views, which quiz.js draws: Properties and suites
-  ::  shows %quiz, Apps any other desk.
+  ::  shows %quiz, Desks any other desk.
   ^-  pane:urui
   :*  %reference  'explorer-pane'  'Quiz explorer'  %read-only  ~
       :~  %+  pinned  %tabs
           :-  %tabs
           :~  :*  %views  'Explorer'  %views  ~
-                  ~[[%properties 'Properties and suites'] [%apps 'Apps']]
+                  ~[[%properties 'Properties and suites'] [%apps 'Desks']]
                   ~  |  &
               ==
           ==
@@ -193,8 +193,8 @@
         ;p: In %quiz, examples/props holds passing properties.
         ;p: examples/failing holds failing cases; tests/examples, suites.
         ;p: Run 01-success; inspect 03-crash at zero.
-        ;h2: Properties and suites, Apps
-        ;p: Properties and suites shows %quiz; Apps, any other desk.
+        ;h2: Properties and suites, Desks
+        ;p: Properties and suites shows %quiz; Desks, any other desk.
         ;p: Pick a revision; now is the desk's current files.
         ;p: At now Save writes into that desk; a revision is read-only.
         ;p: Only property documents, suites and quiz suites open or save.
