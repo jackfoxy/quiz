@@ -59,8 +59,9 @@
   //  edits as plain text and previews in the result pane, with no runs.
   const textMarks = ['txt', 'md'];
   let tracked = [];
+  //  urui keeps a draft's mark as `tab.mark`; a plain draft is Hoon
   const markOf = (tab) => tab?.path ? tab.path[tab.path.length - 1]
-    : textMarks.includes(tab?.docMark) ? tab.docMark : 'hoon';
+    : tab?.mark || 'hoon';
   const isText = (tab) => textMarks.includes(markOf(tab));
   let previewing = false;
   let context = null;
@@ -161,10 +162,9 @@
     },
     documents: {
       property: {
-        //  a draft's mark, when it is not Hoon, rides as `docMark`
-        fields: {defaults: window.quizRunFields,
-          validate: (saved) => ({...window.quizRunFields(saved),
-            ...(textMarks.includes(saved?.docMark) ? {docMark: saved.docMark} : {})})},
+        fields: {defaults: window.quizRunFields, validate: window.quizRunFields},
+        //  `+` offers a txt or md document only while its mark is tracked
+        kinds: () => ['hoon', ...tracked],
         afterActivate: (tab) => showDocument(tab),
         saved: (tab) => {
           showDocument(tab);
@@ -181,7 +181,8 @@
           const name = chosen().name();
           return headOf(name) ? {value: `${name}/data/`, mark: false} : {mark: false};
         },
-        // Every save lands at now, with the tab's mark: a numbered revision's path
+        // Every save lands at now, with the tab's mark (the dialog's
+        // picker is hidden, so urui keeps it): a numbered revision's path
         // moves to the same path at now; a chooser path is <desk>/<path>,
         // or, when it names no desk or only a desk, a path in data/ of the
         // visible view's desk (`mine` is data/mine.hoon, `quiz` alone is
@@ -201,7 +202,6 @@
           if (target.length === 5 && target[3] === 'data') {
             throw new Error(`Enter a name under ${target[1]}/data/.`);
           }
-          target[target.length - 1] = markOf(tab);
           return {path: target};
         }
       }
@@ -261,9 +261,7 @@
     byId('document-location').textContent = tab.path
       ? `${tab.path.join('/')}${pinned ? ' (saves to now)' : ''}`
       : text ? `Unsaved .${markOf(tab)} document` : 'Unsaved document';
-    // Ace's module API owns syntax modes; urui continues to own editing.
-    const raw = window.ace?.edit(byId('quiz-editor'));
-    raw?.session?.setMode(text ? 'ace/mode/text' : 'ace/mode/hoon');
+    // urui sets the Ace mode from the store's `modes`.
     showPreview(text);
     if (text) queuePreview(0);
     else runner?.activate(tab);
@@ -821,11 +819,8 @@
     trackedState('Saved.');
     clayListings.clear();
     void browseClay();
-    for (const tab of docs.list('property')) {
-      if (isText(tab) && !tracked.includes(markOf(tab))) {
-        await docs.close('property', tab.id);
-      }
-    }
+    await docs.closeWhere('property',
+      (tab) => isText(tab) && !tracked.includes(markOf(tab)));
     return true;
   }
   const settingsModal = byId('settings-modal');
@@ -847,73 +842,6 @@
       wasOpen = open;
     }).observe(settingsModal, {attributes: true, attributeFilter: ['hidden']});
   }
-  //  `+` offers a kind of new document when a mark besides Hoon is
-  //  tracked; otherwise urui's own `+` makes a property.
-  const newMenu = make('div', {class: 'file-context-menu quiz-new-menu',
-    id: 'quiz-new-menu', role: 'menu', 'aria-label': 'New document', hidden: true});
-  document.body.append(newMenu);
-  let newSource = null;
-  function closeNewMenu(restore = false) {
-    if (newMenu.hidden) return;
-    newMenu.hidden = true;
-    newSource?.setAttribute('aria-expanded', 'false');
-    if (restore) newSource?.focus();
-    newSource = null;
-  }
-  function createDocument(mark) {
-    if (mark === 'hoon') docs.create('property', {focus: true});
-    else docs.create('property', {text: '', focus: true, fields: {docMark: mark}});
-  }
-  function openNewMenu(button) {
-    const labels = {hoon: 'Property or suite (.hoon)', txt: 'Text (.txt)',
-      md: 'Markdown (.md)'};
-    newMenu.replaceChildren(...['hoon', ...tracked].map((mark) => {
-      const item = make('button', {type: 'button', role: 'menuitem',
-        text: labels[mark]});
-      item.dataset.mark = mark;
-      item.addEventListener('click', () => {
-        closeNewMenu();
-        createDocument(mark);
-      });
-      return item;
-    }));
-    newSource = button;
-    button.setAttribute('aria-haspopup', 'menu');
-    button.setAttribute('aria-expanded', 'true');
-    newMenu.hidden = false;
-    const anchor = button.getBoundingClientRect();
-    const box = newMenu.getBoundingClientRect();
-    const margin = 8;
-    newMenu.style.left = `${Math.max(margin,
-      Math.min(anchor.left, window.innerWidth - box.width - margin))}px`;
-    newMenu.style.top = `${Math.max(margin,
-      Math.min(anchor.bottom, window.innerHeight - box.height - margin))}px`;
-    newMenu.querySelector('[role="menuitem"]')?.focus();
-  }
-  document.addEventListener('click', (event) => {
-    const add = event.target.closest?.('#editor-pane .document-tab-add');
-    if (add && tracked.length) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (newSource === add) closeNewMenu();
-      else openNewMenu(add);
-      return;
-    }
-    if (!newMenu.contains(event.target)) closeNewMenu();
-  }, true);
-  newMenu.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' || event.key === 'Tab') {
-      event.preventDefault();
-      closeNewMenu(true);
-      return;
-    }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    const items = [...newMenu.querySelectorAll('[role="menuitem"]')];
-    const at = items.indexOf(document.activeElement);
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    items[(at + step + items.length) % items.length]?.focus();
-  });
   runner = window.createQuizRuns({runtime, post,
     getContexts: () => contexts, getDefaults: () => defaults,
     selection: () => runSelection, select: (id) => { runSelection = id; }

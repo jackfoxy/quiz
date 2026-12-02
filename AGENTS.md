@@ -79,7 +79,7 @@ lists each module's entry points.
 - **urui copies.** Never edit a urui copy here. Make the change in the urui
   repository, test it there, re-copy every changed file by hand, and update the
   pin below.  `bin/verify-sync.sh` reports drift against the urui checkout.
-  Pinned source: **urui `b51e9f0`**, recorded in `.urui-sync.json`. The
+  Pinned source: **urui `fe5fcd3`**, recorded in `.urui-sync.json`. The
   shared files here match that commit exactly; obelisk, graph-viz and
   heathcliff carry the same set. Re-pin when urui next changes.
 - **No secrets or machine paths** in committed files. Use `<pier>`, `<vere>`
@@ -145,7 +145,7 @@ done
 ```
 
 The loop compares against urui's checkout at the pinned commit. Run it
-after `git -C ../urui checkout b51e9f0` if urui has moved on; otherwise
+after `git -C ../urui checkout fe5fcd3` if urui has moved on; otherwise
 any difference is drift to fix by re-copying from urui.
 
 Also run `git diff --check` and `find desk -type l` (expect no symlinks).

@@ -95,6 +95,12 @@
               actions=~[%open %save %save-as %copy %ref]
               refs=&
               share=~
+              ::  kinds: quiz.js offers txt and md only while tracked
+              :~  [%hoon 'Property or suite (.hoon)' starter]
+                  [%txt 'Text (.txt)' '']
+                  [%md 'Markdown (.md)' '']
+              ==
+              modes=~[[%txt 'ace/mode/text'] [%md 'ace/mode/text']]
           ==
       ==
       ~
@@ -390,7 +396,6 @@
       #quiz-preview pre.quiz-text { margin: 0; white-space: pre-wrap;
         overflow-wrap: anywhere; font-size: .85rem; }
       #quiz-preview .quiz-note { color: var(--muted); font-size: .85rem; }
-      .quiz-new-menu { min-width: 12rem; }
       '''
       (compose:ucss ~[%responsive])
   ==
