@@ -829,6 +829,29 @@
     (expect !>(?=(%.n -.long)))
   ==
 ::
+++  test-track-action-and-scry
+  ::  Tracked marks start empty, are set whole and read back by scry.
+  ^-  tang
+  =/  a  ~(. agent bol)
+  =/  marks=tracked:app  (silt `(list ?(%txt %md))`~[%md %txt])
+  =/  got  (on-poke.a %quiz-action !>(`action:app`[%track marks]))
+  =/  peek  (need (need (on-peek:+.got /x/tracked)))
+  =/  none  (need (need (on-peek.a /x/tracked)))
+  =/  fact=card:agent:gall
+    :*  %give  %fact  ~[/tracked]  %quiz-update
+        !>(`update:app`[%tracked marks])
+    ==
+  =/  watched  (on-watch:+.got /tracked)
+  =/  first=card:agent:gall  (snag 0 -.watched)
+  ?>  ?=([%give %fact ~ %quiz-update *] first)
+  ;:  weld
+    (expect-eq !>(marks) q.peek)
+    (expect-eq !>(`tracked:app`~) q.none)
+    (expect !>(?=(^ (find ~[fact] -.got))))
+    %+  expect-eq  !>(`update:app`[%tracked marks])
+    !>(!<(update:app q.cage.p.first))
+  ==
+::
 ++  test-slice-applies-current-call-time
   ::  A settings change reaches an active run at its next slice.
   ^-  tang

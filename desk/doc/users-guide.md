@@ -42,7 +42,7 @@ Install Quiz (see the README's Installation section) on a development ship, idea
 
 With `%quiz` and `%quiz-web` running, sign in and open the **Quiz** tile or `/apps/quiz/`.
 
-The explorer has two views. **Properties and suites** shows `%quiz`, and **Desks** any other local desk, chosen from its desk list. Choose a revision; the view lists that desk's property documents, suites and quiz suites in folders. It opens at `%quiz` `now`, where `examples/props` holds passing properties, `examples/failing` intentionally failing ones, `tests/examples` the bundled suites, and `data` your own documents. Only property documents and suites can be opened or saved; no other file appears.
+The explorer has two views. **Properties and suites** shows `%quiz`, and **Desks** any other local desk, chosen from its desk list. Choose a revision; the view lists that desk's property documents, suites and quiz suites in folders. It opens at `%quiz` `now`, where `examples/props` holds passing properties, `examples/failing` intentionally failing ones, `tests/examples` the bundled suites, and `data` your own documents. Only property documents and suites can be opened or saved, and `.txt` and `.md` files when tracked in **Settings**; no other file appears.
 
 The document editor holds your source. The run controls below it choose what to execute. **Run results** holds server-confirmed history and the selected run's evidence. Each document tab has its own run settings.
 
@@ -594,6 +594,12 @@ Open **Settings** with `F2`. Under **Quiz CPU time limits**, inspect:
 
 Settings accept whole seconds from 1 to 3600 and save when the dialog closes. They are ship-wide, not per-tab, and apply at the next relevant slice, build or arm. Saved-file and suite Clay builds are outside these CPU limits.
 
+### Track text and Markdown files
+
+Under **Track mark files:** in **Settings**, check **.txt** or **.md** to list, open and save every file of that mark beside the property documents and suites, whatever it holds. The choice is ship-wide and saves when the dialog closes; unchecking a mark closes its tabs then. With a mark tracked, **+** offers a menu of the kinds of new document.
+
+A `.txt` or `.md` tab edits as plain text in Ace or Vim. The run controls and run history are hidden; the result pane, titled **Preview**, follows your typing with the text read-only, or for `.md` the Markdown rendered by the ship. Previews stop at 64 KiB. Save and Save As keep the tab's mark.
+
 ### Treat a hanging fate as a finding
 
 On the disposable ship, run `props/27-timeout-fail`. Its fate hangs above ten. `++within ~s0..8000` lowers this document's call limit to half a second, and `on-timeout %fail` makes the hang a shrinkable timeout failure. Expect **failed**, **timeout**, **500 ms per call**, and shrunk `n=11`. The complete run takes longer than half a second because several candidates hang and each abort has recovery overhead.
@@ -689,11 +695,11 @@ For an import error, try the same text as a draft to obtain a more precise diagn
 
 ## 19. Arrange the workbench and find help
 
-Use **Open** to reopen a saved file, **Save** to update it and **Save As** to keep another version. Only property documents, suites and quiz suites can be opened or saved. **Copy** copies the active document text to the clipboard. It does not create a tab or export the selected run.
+Use **Open** to reopen a saved file, **Save** to update it and **Save As** to keep another version. Only property documents, suites and quiz suites can be opened or saved, and `.txt` and `.md` files when tracked. **Copy** copies the active document text to the clipboard. It does not create a tab or export the selected run.
 
 **Add Ref** opens a reference panel that follows the document while you edit. Drag tabs to reorder them and use **×** to close one. File-row **…** menus offer actions including deletion of files at `now`, with confirmation. A numbered revision cannot be overwritten or deleted. If a save reports a conflict, preserve your buffer and compare it with the other saved version before overwriting.
 
-**Settings** offers system/light/dark theme, Ace/Vim keybindings and columns/rows layout. Drag pane dividers, or focus one and use arrow keys. Dialogs can be dragged by their headers; double-click the header to recenter.
+**Settings** offers system/light/dark theme, Ace/Vim keybindings, columns/rows layout, CPU time limits and tracked marks. Drag pane dividers, or focus one and use arrow keys. Dialogs can be dragged by their headers; double-click the header to recenter.
 
 | Shortcut | Action |
 | --- | --- |

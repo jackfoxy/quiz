@@ -20,6 +20,9 @@
       [%properties desk=@tas revision=@ud]
       [%timeouts ~]
       [%set-timeouts timeouts:app]
+      [%tracked ~]
+      [%set-tracked tracked:app]
+      [%markdown text=@t]
   ==
 ::
 ++  max-body  524.288
@@ -158,6 +161,18 @@
         [(seconds 'call-time') (seconds 'build-time') (seconds 'arm-time')]
       ?>  (valid-timeouts:job value)
       [%set-timeouts value]
+    %tracked  [%tracked ~]
+    %set-tracked
+      =/  marks  (field fields 'marks')
+      ?>  ?=([%a *] marks)
+      =/  mark-in
+        |=  value=json
+        ^-  ?(%txt %md)
+        =/  mark  (text value)
+        ?>  ?=(?(%txt %md) mark)
+        mark
+      [%set-tracked (silt (turn p.marks mark-in))]
+    %markdown  [%markdown (text (field fields 'text'))]
     %suite-arms
       :*  %suite-arms
           (name (field fields 'desk'))
@@ -730,6 +745,13 @@
       ['build-time' (numb:enjs:format (div build.value ~s1))]
       ['arm-time' (numb:enjs:format (div arm.value ~s1))]
   ==
+::
+++  tracked-out
+  ::  The tracked marks besides Hoon, sorted.
+  |=  value=tracked:app
+  ^-  json
+  =/  marks=(list @tas)  (sort `(list @tas)`~(tap in value) aor)
+  (pairs:enjs:format ~[['marks' a+(turn marks (lead %s))]])
 ::
 ++  property-counts
   ::  `size` is the size the next generated sample will use.

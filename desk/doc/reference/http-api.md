@@ -216,6 +216,34 @@ Blank controls leave the engine to resolve document settings.
 Each value must be a whole number from 1 to 3600, or the request is refused
 with 400 `invalid-command`. The workbench's **Settings** dialog uses both.
 
+### Tracked marks
+
+```json
+{"op":"tracked"}
+{"op":"set-tracked","marks":["txt","md"]}
+```
+
+`tracked` returns 200 `{"marks":[…]}`, the ship-wide marks besides Hoon that
+the workbench lists, opens and saves, sorted; none are tracked at first.
+`set-tracked` replaces the whole set and returns 202 `{"accepted":true}` once
+`%quiz` accepts it. Each mark must be `txt` or `md`, or the request is
+refused with 400 `invalid-command`. The workbench's **Settings** dialog uses
+both, under **Track mark files:**.
+
+### Markdown preview
+
+```json
+{"op":"markdown","text":"# Notes"}
+```
+
+Returns 200 `{"html":…}`: the text parsed by the vendored `markdown`
+library and rendered to HTML that keeps only an allowlist of tags,
+attributes and `http`, `https`, `mailto` or relative URLs. Text over 64 KiB
+returns 413 `markdown-too-large`; text that does not render returns 422
+`markdown-unrendered`. Rendering runs under the draft build's CPU limit. The
+command is a read and takes no API slot. The workbench previews a `.md` tab
+with it as you type.
+
 ### History, status, cancellation and deletion
 
 ```json
@@ -364,7 +392,9 @@ desk, revision, or test core returns 422 with the located diagnostic object.
 ```
 
 Returns 200 with `entries`, in path order, as
-`{"path":["clay","quiz","100",…,"hoon"],"kind":"file","role":…}`. `role` is
+`{"path":["clay","quiz","100",…,"hoon"],"kind":"file","role":…}`. A file
+of a tracked mark (see **Tracked marks**) is listed whatever it holds, with
+its mark, `txt` or `md`, as `role`. For Hoon, `role` is
 `property` for a Hoon file whose prelude imports `/lib/quiz-engine` on a `/+`
 line, under any face, and that declares a `++  fate` arm. Otherwise a file
 whose `/+` lines import `/lib/test` and that has a `++  test-` arm is
@@ -387,10 +417,12 @@ A timeout is not a rollback of an admitted run. An engine rejection returns
 
 ## File wire
 
-The file wire serves `.hoon` source as text from any local desk, under
-`/clay/<desk>/<case>` (see below). Only property documents, suites and quiz
-suites, as the index above decides, can be loaded or saved; any other text
-returns 400 `unindexed`. Save/delete are verified asynchronously with a
+The file wire serves `.hoon` source, and `.txt` and `.md` files when their
+mark is tracked, as text from any local desk, under `/clay/<desk>/<case>`
+(see below). Only property documents, suites and quiz suites, as the index
+above decides, and files of a tracked mark can be loaded or saved; any other
+file returns 400 `unindexed`. A `.md` file saves through the `md` mark on
+its own desk. Save/delete are verified asynchronously with a
 10-second timeout and one pending change at a time.
 
 ```json

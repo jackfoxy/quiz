@@ -80,16 +80,17 @@
   ==
 ::
 ++  files
-  ::  One document kind, property documents and suites, all in Clay as
-  ::  /clay/<desk>/<case>: writable at `now`, read-only at a revision.
-  ::  Clay source draws its own tree, so urui browses none.
+  ::  One document kind, property documents and suites, plus txt and md
+  ::  files when tracked, all in Clay as /clay/<desk>/<case>: writable
+  ::  at `now`, read-only at a revision.  Clay source draws its own tree,
+  ::  so urui browses none.
   ^-  files:urui
   :*  '/apps/quiz/files'
       :~  :*  name=%property
               noun='Property or suite'
               untitled='Untitled'
               starter=starter
-              roots=~[[/clay ~[%hoon] ~ &]]
+              roots=~[[/clay ~[%hoon %txt %md] ~ &]]
               preview=~
               actions=~[%open %save %save-as %copy %ref]
               refs=&
@@ -113,12 +114,12 @@
   ==
 ::
 ++  file-policy
-  ::  urui's policy with Hoon stored as cord, 512 KiB files, and quiz's
-  ::  /clay locations.
+  ::  urui's policy with Hoon stored as cord, txt and md as urui stores
+  ::  them, 512 KiB files, and quiz's /clay locations.
   ^-  policy:ufiles
   =/  policy  (make-policy:ufiles files /data |)
   %=  policy
-    codecs  ~[[%hoon %cord]]
+    codecs  [[%hoon %cord] stock-codecs:ufiles]
     max-bytes  524.288
     locate  `locate:locations
   ==
@@ -170,7 +171,8 @@
   ==
 ::
 ++  result-pane
-  ::  Run history and details; quiz-runs.js fills it.
+  ::  Run history and details, which quiz-runs.js fills; for a txt or md
+  ::  tab, quiz.js shows the text or rendered Markdown instead.
   ^-  pane:urui
   :*  %result  'result-pane'  'Run results'  %read-only  ~
       :~  (pinned %head [%heading `'Run results' ~ ~])
@@ -178,6 +180,7 @@
           :-  %panel
           :*  'result-body'  ~
               :~  ;div#quiz-runs;
+                  ;div#quiz-preview.quiz-off(aria-live "polite");
                   ;p#quiz-error(role "alert", hidden "");
               ==
           ==
@@ -198,6 +201,7 @@
         ;p: Pick a revision; now is the desk's current files.
         ;p: At now Save writes into that desk; a revision is read-only.
         ;p: Only property documents, suites and quiz suites open or save.
+        ;p: Settings can track .txt and .md files too; they preview.
         ;p: Use + for a new property. Save As keeps another copy.
         ;p: Unsaved tabs and editor selections are restored in this browser.
         ;h2: Runs
@@ -254,8 +258,9 @@
   ==
 ::
 ++  settings
-  ::  Ship-wide CPU time limits, appended to urui's Settings dialog.
-  ::  quiz.js loads them from and saves them to %quiz when Settings closes.
+  ::  Ship-wide CPU time limits and tracked marks, appended to urui's
+  ::  Settings dialog.  quiz.js loads them from and saves them to %quiz
+  ::  when Settings closes.
   ^-  marl
   :~  ;fieldset#quiz-limits.settings-field
         ;legend.settings-label: Quiz CPU time limits (seconds)
@@ -272,6 +277,18 @@
           ;input#quiz-limit-arm(type "number", min "1", max "3600");
         ==
         ;p#quiz-limits-state(role "status"): Loading limits…
+      ==
+      ;fieldset#quiz-tracked.settings-field
+        ;legend.settings-label: Track mark files:
+        ;label.preference
+          ;input#quiz-track-txt(type "checkbox");
+          ;span: .txt
+        ==
+        ;label.preference
+          ;input#quiz-track-md(type "checkbox");
+          ;span: .md
+        ==
+        ;p#quiz-tracked-state(role "status"): Loading tracked marks…
       ==
   ==
 ::
@@ -369,6 +386,11 @@
         content: " (quiz suite)"; color: var(--muted); }
       #result-body { padding: 1rem; overflow: auto; }
       #quiz-error { color: var(--danger); white-space: pre-wrap; }
+      .quiz-off { display: none !important; }
+      #quiz-preview pre.quiz-text { margin: 0; white-space: pre-wrap;
+        overflow-wrap: anywhere; font-size: .85rem; }
+      #quiz-preview .quiz-note { color: var(--muted); font-size: .85rem; }
+      .quiz-new-menu { min-width: 12rem; }
       '''
       (compose:ucss ~[%responsive])
   ==

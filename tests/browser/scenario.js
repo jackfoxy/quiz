@@ -20,7 +20,8 @@ for (const id of ['quiz-editor', 'document-location',
   'apps-panel', 'apps-tree',
   'property-save', 'property-save-as', 'property-open',
   'property-ref', 'source-status', 'quiz-limit-call', 'quiz-limit-build',
-  'quiz-limit-arm', 'quiz-limits-state']) {
+  'quiz-limit-arm', 'quiz-limits-state', 'quiz-track-txt', 'quiz-track-md',
+  'quiz-tracked-state', 'quiz-preview']) {
   const node = new env.Element(); node.id = id;
   env.elements[`#${id}`] = node;
   env.document.body.append(node);
@@ -104,6 +105,38 @@ const el = (id) => env.document.getElementById(id);
   assert.equal(validContext({desk: 'quiz', revision: '0'}), null);
   assert.equal(validContext({desk: 'quiz', revision: '01'}), null);
   assert.equal(validContext([]), null);
+  if (scenario === 'text-files') {
+    // Tracked marks: Settings saves them ship-wide; a .md tab edits as
+    // text, hides the run controls and previews the rendered source.
+    await env.window.quiz.trackedReady;
+    assert.equal(Boolean(el('quiz-track-md').checked), false);
+    el('quiz-track-txt').checked = true;
+    el('quiz-track-md').checked = true;
+    assert.equal(await env.window.quiz.saveTracked(), true);
+    assert.deepEqual(requests.find((req) => req.op === 'set-tracked').marks, ['txt', 'md']);
+    docs.create('property', {text: '', focus: true, fields: {docMark: 'md'}});
+    await settle();
+    assert(el('run-controls').classes.has('quiz-off'), 'run controls hidden');
+    assert(el('quiz-runs').classes.has('quiz-off'), 'run history hidden');
+    assert(!el('quiz-preview').classes.has('quiz-off'), 'preview shown');
+    docs.editor('property').setSource('# Notes', {history: 'reset'});
+    await new Promise((resolve) => setTimeout(resolve, 300)); await settle();
+    assert(requests.some((req) => req.op === 'markdown' && req.text === '# Notes'));
+    assert.equal(el('quiz-preview').children[0]?.innerHTML, '<h1>Notes</h1>');
+    const saving = docs.save('property'); await settle();
+    el('urui-file-dialog-path').value = 'notes';
+    el('urui-file-dialog-confirm').onclick(); await saving;
+    assert.deepEqual(docs.active('property').path, ['clay', 'quiz', 'now', 'data', 'notes', 'md']);
+    assert.equal(files.get('clay/quiz/20/data/notes/md'), '# Notes');
+    // Untracking md closes its tabs; a Hoon tab shows the runs again.
+    el('quiz-track-md').checked = false;
+    assert.equal(await env.window.quiz.saveTracked(), true);
+    await settle();
+    assert(!docs.list('property').some((tab) => tab.path?.at(-1) === 'md'));
+    assert(!el('run-controls').classes.has('quiz-off'), 'run controls shown');
+    assert(el('quiz-preview').classes.has('quiz-off'), 'preview hidden');
+    console.log(`PASS ${scenario}`); return;
+  }
   if (scenario === 'documents') {
     await env.window.quiz.limitsReady;
     assert.equal(el('quiz-limit-call').value, '10');

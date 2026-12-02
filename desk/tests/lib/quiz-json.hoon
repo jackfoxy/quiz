@@ -255,6 +255,30 @@
     (expect-eq !>(n+'60') !>((field:codec (object:codec out) 'arm-time')))
   ==
 ::
+++  test-tracked-commands
+  ::  Tracked marks are txt and md only; markdown carries its text.
+  ^-  tang
+  =/  parse
+    |=  body=@t
+    ^-  (unit command:codec)
+    (decode:codec (need (de:json:html body)))
+  =/  marks=tracked:app  (silt `(list ?(%txt %md))`~[%md %txt])
+  =/  out  (tracked-out:codec marks)
+  ;:  weld
+    %+  expect-eq  !>(`(unit command:codec)``[%tracked ~])
+    !>((parse '{"op":"tracked"}'))
+    %+  expect-eq  !>(`(unit command:codec)``[%set-tracked marks])
+    !>((parse '{"op":"set-tracked","marks":["txt","md","md"]}'))
+    %+  expect-eq  !>(`(unit command:codec)``[%set-tracked ~])
+    !>((parse '{"op":"set-tracked","marks":[]}'))
+    (expect-eq !>(~) !>((parse '{"op":"set-tracked","marks":["hoon"]}')))
+    (expect-eq !>(~) !>((parse '{"op":"set-tracked"}')))
+    %+  expect-eq  !>(`(unit command:codec)``[%markdown '# hi'])
+    !>((parse '{"op":"markdown","text":"# hi"}'))
+    %+  expect-eq  !>(a+~[s+'md' s+'txt'])
+    !>((field:codec (object:codec out) 'marks'))
+  ==
+::
 ++  test-distribution-encodes
   ^-  tang
   =/  added  (admit:job initial:job request ~2026.10.15 0v0)

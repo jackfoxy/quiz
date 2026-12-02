@@ -21,6 +21,8 @@ Poke `%quiz-action` with one of:
 - `[%timeouts call=@dr build=@dr arm=@dr]`: set the ship-wide CPU time limits.
   Each must be from `~s1` to `~h1`, or the poke is nacked. Defaults are
   `[~s10 ~s30 ~m1]`. A change applies from the next slice, build or arm.
+- `[%track tracked=(set ?(%txt %md))]`: replace the ship-wide marks besides
+  Hoon that the workbench lists, opens and saves. Empty at first.
 
 The request fields, in order, are:
 
@@ -95,6 +97,9 @@ Subscribe using `%quiz-update` facts:
   by a kick. Completion keeps the subscription open.
 - `/timeouts` initially sends `[%timeouts timeouts]`, then the new value after
   every change. `%quiz-web` subscribes here for its build limit.
+- `/tracked` initially sends `[%tracked tracked]`, then the new value after
+  every change. `%quiz-web` subscribes here for the marks it lists, opens
+  and saves.
 
 IDs in paths use canonical `(scot %ud id)`, including dots for thousands.
 Snapshots are current state; they are not a lossless log of every internal
@@ -111,6 +116,7 @@ Scries return `%noun` cages:
 | `/x/limits` | `defaults:quiz-engine`, including bounds |
 | `/x/version` | Engine semantics version (`%quiz-engine-1`) |
 | `/x/timeouts` | `timeouts:quiz-app`, the current CPU time limits |
+| `/x/tracked` | `tracked:quiz-app`, the tracked marks besides Hoon |
 
 The Dojo `%gx` syntax adds a terminal mark; Gall strips it before `on-peek`:
 

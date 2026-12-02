@@ -55,6 +55,14 @@
         || !/^[1-9][0-9]*$/.test(revision)) return null;
     return {desk, revision};
   };
+  //  Marks besides Hoon that the ship tracks (Settings); a tab of one
+  //  edits as plain text and previews in the result pane, with no runs.
+  const textMarks = ['txt', 'md'];
+  let tracked = [];
+  const markOf = (tab) => tab?.path ? tab.path[tab.path.length - 1]
+    : textMarks.includes(tab?.docMark) ? tab.docMark : 'hoon';
+  const isText = (tab) => textMarks.includes(markOf(tab));
+  let previewing = false;
   let context = null;
   let defaults = null;
   let runSelection = null;
@@ -127,7 +135,11 @@
       resultPane: byId('result-pane'),
       editorStatus: byId('source-status')
     },
-    onChange: () => { runtime.session.queue(); runner?.changed(); },
+    onChange: () => {
+      runtime.session.queue();
+      if (previewing) queuePreview();
+      else runner?.changed();
+    },
     transport,
     // A save or delete commits to its desk: a desk shown at now relists.
     onFile: ({op, phase}) => {
@@ -149,21 +161,27 @@
     },
     documents: {
       property: {
-        fields: {defaults: window.quizRunFields, validate: window.quizRunFields},
+        //  a draft's mark, when it is not Hoon, rides as `docMark`
+        fields: {defaults: window.quizRunFields,
+          validate: (saved) => ({...window.quizRunFields(saved),
+            ...(textMarks.includes(saved?.docMark) ? {docMark: saved.docMark} : {})})},
         afterActivate: (tab) => showDocument(tab),
-        saved: (tab) => { showDocument(tab); runner?.saved(tab); },
+        saved: (tab) => {
+          showDocument(tab);
+          if (!isText(tab)) runner?.saved(tab);
+        },
         // The chooser starts from the tab's <desk>/<path>, with no case;
         // a new document starts in data/ of the visible view's desk.
         saveDialog: (tab) => {
           saveListing = true;
           const path = tab.path;
           if (path?.[0] === 'clay' && path.length > 4) {
-            return {value: [path[1], ...path.slice(3, -1)].join('/')};
+            return {value: [path[1], ...path.slice(3, -1)].join('/'), mark: false};
           }
           const name = chosen().name();
-          return headOf(name) ? {value: `${name}/data/`} : {};
+          return headOf(name) ? {value: `${name}/data/`, mark: false} : {mark: false};
         },
-        // Every save lands at now, marked hoon: a numbered revision's path
+        // Every save lands at now, with the tab's mark: a numbered revision's path
         // moves to the same path at now; a chooser path is <desk>/<path>,
         // or, when it names no desk or only a desk, a path in data/ of the
         // visible view's desk (`mine` is data/mine.hoon, `quiz` alone is
@@ -183,6 +201,7 @@
           if (target.length === 5 && target[3] === 'data') {
             throw new Error(`Enter a name under ${target[1]}/data/.`);
           }
+          target[target.length - 1] = markOf(tab);
           return {path: target};
         }
       }
@@ -200,8 +219,9 @@
         const clay = target.path?.[0] === 'clay';
         const head = clay ? headOf(target.path[1]) : 0;
         const file = target.entry === 'file';
+        const hoon = file && target.path[target.path.length - 1] === 'hoon';
         return {
-          'open-run': {hidden: !file},
+          'open-run': {hidden: !hoon},
           open: {hidden: !file},
           delete: {hidden: !file || target.path[2] !== 'now'},
           now: {hidden: !clay,
@@ -237,13 +257,94 @@
     if (!tab) return;
     // a numbered revision saves to now
     const pinned = Boolean(tab.path) && tab.path[2] !== 'now';
+    const text = isText(tab);
     byId('document-location').textContent = tab.path
       ? `${tab.path.join('/')}${pinned ? ' (saves to now)' : ''}`
-      : 'Unsaved document';
+      : text ? `Unsaved .${markOf(tab)} document` : 'Unsaved document';
     // Ace's module API owns syntax modes; urui continues to own editing.
     const raw = window.ace?.edit(byId('quiz-editor'));
-    raw?.session?.setMode('ace/mode/hoon');
-    runner?.activate(tab);
+    raw?.session?.setMode(text ? 'ace/mode/text' : 'ace/mode/hoon');
+    showPreview(text);
+    if (text) queuePreview(0);
+    else runner?.activate(tab);
+  }
+  //  A txt or md tab: no run controls or history; the result pane shows
+  //  the editor's text, or its Markdown rendered by the ship.
+  function showPreview(on) {
+    previewing = on;
+    const controls = byId('run-controls');
+    const band = controls?.closest('.pane-band-controls') || controls;
+    band?.classList.toggle('quiz-off', on);
+    byId('quiz-runs')?.classList.toggle('quiz-off', on);
+    byId('quiz-preview')?.classList.toggle('quiz-off', !on);
+    const heading = byId('result-pane')
+      ?.querySelector('.pane-header :is(h1, h2, h3)');
+    if (heading) heading.textContent = on ? 'Preview' : 'Run results';
+    if (!on) {
+      clearTimeout(previewTimer);
+      previewToken += 1;
+    }
+  }
+  let previewTimer;
+  let previewToken = 0;
+  const markdownLimit = 65536;
+  //  Renders shared by exact source; the eight most recent are kept, as
+  //  heathcliff does, so tab switches do not parse again.
+  const markdownCache = new Map();
+  function renderedMarkdown(text) {
+    if (markdownCache.has(text)) {
+      const pending = markdownCache.get(text);
+      markdownCache.delete(text);
+      markdownCache.set(text, pending);
+      return pending;
+    }
+    const pending = post('/apps/quiz/api', {op: 'markdown', text})
+      .then((result) => String(result.html ?? ''));
+    markdownCache.set(text, pending);
+    if (markdownCache.size > 8) {
+      markdownCache.delete(markdownCache.keys().next().value);
+    }
+    pending.catch(() => {
+      if (markdownCache.get(text) === pending) markdownCache.delete(text);
+    });
+    return pending;
+  }
+  function queuePreview(wait = 250) {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => { void renderPreview(); }, wait);
+  }
+  async function renderPreview() {
+    const tab = docs.active('property');
+    const host = byId('quiz-preview');
+    if (!host || !isText(tab)) return;
+    const mine = ++previewToken;
+    const text = docs.editor('property')?.getSource?.() ?? tab.text ?? '';
+    const source = () => make('pre', {class: 'quiz-text', text});
+    if (markOf(tab) === 'txt') {
+      host.replaceChildren(source());
+      return;
+    }
+    if (new TextEncoder().encode(text).length > markdownLimit) {
+      host.replaceChildren(make('p', {class: 'quiz-note',
+        text: 'Markdown previews stop at 64 KiB; showing the source.'}), source());
+      return;
+    }
+    try {
+      const html = await renderedMarkdown(text);
+      if (mine !== previewToken) return;
+      const view = make('div', {class: 'markdown-view'});
+      // The ship keeps only allowlisted tags, attributes and URL schemes.
+      view.innerHTML = html;
+      for (const link of view.querySelectorAll('a[href]')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      host.replaceChildren(view);
+    } catch (_) {
+      if (mine !== previewToken) return;
+      host.replaceChildren(make('p', {class: 'quiz-note',
+        text: 'This Markdown could not be rendered; showing the source.'}), source());
+    }
   }
   window.addEventListener('beforeunload', (event) => {
     runtime.session.save();
@@ -257,7 +358,8 @@
   async function post(url, body) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 35000);
-    const mutation = ['run', 'replay', 'cancel', 'delete', 'clear'].includes(body.op);
+    const mutation = ['run', 'replay', 'cancel', 'delete', 'clear', 'set-tracked']
+      .includes(body.op);
     try {
       const response = await fetch(url, {
         method: 'POST', credentials: 'same-origin', signal: controller.signal,
@@ -520,9 +622,12 @@
             (entry.role || 'property') === role).length;
           const at = clayTree.cases[name] ? `revision ${selected.revision}, pinned`
             : `now, revision ${selected.revision}`;
-          state.textContent = `${count('property')} property documents, `
-            + `${count('suite')} suites and ${count('quiz-suite')} quiz suites`
-            + ` — %${name} at ${at}.`;
+          const parts = [`${count('property')} property documents`,
+            `${count('suite')} suites`, `${count('quiz-suite')} quiz suites`,
+            ...textMarks.filter((mark) => count(mark))
+              .map((mark) => `${count(mark)} .${mark} files`)];
+          state.textContent = `${parts.slice(0, -1).join(', ')} and `
+            + `${parts.at(-1)} — %${name} at ${at}.`;
           return true;
         } catch (cause) {
           if (mine !== generation) return false;
@@ -677,29 +782,151 @@
     if (saved) limitState('Saved. Changes apply to the next slice or build.');
     return Boolean(saved);
   }
+  // Ship-wide tracked marks, beside the limits in Settings.
+  const trackFields = [['txt', 'quiz-track-txt'], ['md', 'quiz-track-md']];
+  let trackedLoaded = false;
+  const currentTracked = () => trackFields
+    .filter(([, id]) => byId(id)?.checked).map(([mark]) => mark);
+  const trackedState = (text) => {
+    const status = byId('quiz-tracked-state');
+    if (status) status.textContent = text;
+  };
+  async function loadTracked() {
+    if (!byId('quiz-tracked-state')) return null;
+    try {
+      const result = await post('/apps/quiz/api', {op: 'tracked'});
+      tracked = textMarks.filter((mark) => result.marks?.includes(mark));
+      for (const [mark, id] of trackFields) byId(id).checked = tracked.includes(mark);
+      trackedLoaded = true;
+      trackedState('Ship-wide. Tracked files are listed, opened and saved. '
+        + 'Changes save when Settings closes.');
+      return tracked;
+    } catch (cause) {
+      trackedLoaded = false;
+      trackedState(String(cause.message || cause));
+      return null;
+    }
+  }
+  //  Saved, the trees relist, and tabs of an untracked mark close.
+  async function saveTracked() {
+    const marks = currentTracked();
+    trackedState('Saving…');
+    try {
+      await post('/apps/quiz/api', {op: 'set-tracked', marks});
+    } catch (cause) {
+      trackedState(String(cause.message || cause));
+      return false;
+    }
+    if (!await loadTracked()) return false;
+    trackedState('Saved.');
+    clayListings.clear();
+    void browseClay();
+    for (const tab of docs.list('property')) {
+      if (isText(tab) && !tracked.includes(markOf(tab))) {
+        await docs.close('property', tab.id);
+      }
+    }
+    return true;
+  }
   const settingsModal = byId('settings-modal');
   if (settingsModal && typeof MutationObserver === 'function') {
     let wasOpen = !settingsModal.hidden;
     new MutationObserver(() => {
       const open = !settingsModal.hidden;
-      if (wasOpen && !open && limitsLoaded
-          && currentLimits().join('\n') !== limitsSnapshot) void saveLimits();
+      //  one API mutation at a time: the ship holds a single slot
+      if (wasOpen && !open) {
+        void (async () => {
+          if (limitsLoaded && currentLimits().join('\n') !== limitsSnapshot) {
+            await saveLimits();
+          }
+          if (trackedLoaded && currentTracked().join() !== tracked.join()) {
+            await saveTracked();
+          }
+        })();
+      }
       wasOpen = open;
     }).observe(settingsModal, {attributes: true, attributeFilter: ['hidden']});
   }
+  //  `+` offers a kind of new document when a mark besides Hoon is
+  //  tracked; otherwise urui's own `+` makes a property.
+  const newMenu = make('div', {class: 'file-context-menu quiz-new-menu',
+    id: 'quiz-new-menu', role: 'menu', 'aria-label': 'New document', hidden: true});
+  document.body.append(newMenu);
+  let newSource = null;
+  function closeNewMenu(restore = false) {
+    if (newMenu.hidden) return;
+    newMenu.hidden = true;
+    newSource?.setAttribute('aria-expanded', 'false');
+    if (restore) newSource?.focus();
+    newSource = null;
+  }
+  function createDocument(mark) {
+    if (mark === 'hoon') docs.create('property', {focus: true});
+    else docs.create('property', {text: '', focus: true, fields: {docMark: mark}});
+  }
+  function openNewMenu(button) {
+    const labels = {hoon: 'Property or suite (.hoon)', txt: 'Text (.txt)',
+      md: 'Markdown (.md)'};
+    newMenu.replaceChildren(...['hoon', ...tracked].map((mark) => {
+      const item = make('button', {type: 'button', role: 'menuitem',
+        text: labels[mark]});
+      item.dataset.mark = mark;
+      item.addEventListener('click', () => {
+        closeNewMenu();
+        createDocument(mark);
+      });
+      return item;
+    }));
+    newSource = button;
+    button.setAttribute('aria-haspopup', 'menu');
+    button.setAttribute('aria-expanded', 'true');
+    newMenu.hidden = false;
+    const anchor = button.getBoundingClientRect();
+    const box = newMenu.getBoundingClientRect();
+    const margin = 8;
+    newMenu.style.left = `${Math.max(margin,
+      Math.min(anchor.left, window.innerWidth - box.width - margin))}px`;
+    newMenu.style.top = `${Math.max(margin,
+      Math.min(anchor.bottom, window.innerHeight - box.height - margin))}px`;
+    newMenu.querySelector('[role="menuitem"]')?.focus();
+  }
+  document.addEventListener('click', (event) => {
+    const add = event.target.closest?.('#editor-pane .document-tab-add');
+    if (add && tracked.length) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (newSource === add) closeNewMenu();
+      else openNewMenu(add);
+      return;
+    }
+    if (!newMenu.contains(event.target)) closeNewMenu();
+  }, true);
+  newMenu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      event.preventDefault();
+      closeNewMenu(true);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const items = [...newMenu.querySelectorAll('[role="menuitem"]')];
+    const at = items.indexOf(document.activeElement);
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    items[(at + step + items.length) % items.length]?.focus();
+  });
   runner = window.createQuizRuns({runtime, post,
     getContexts: () => contexts, getDefaults: () => defaults,
     selection: () => runSelection, select: (id) => { runSelection = id; }
   });
   window.quiz = {runtime, documents: docs, browseClay, validContext, runs: runner,
-    loadLimits, saveLimits};
+    loadLimits, saveLimits, loadTracked, saveTracked};
   //  F5 runs: the Run control is built by quiz-runs.js inside
   //  #run-controls, so the chord goes through the button rather than
   //  reaching into the runner.  urui registers no `run`, so this does
   //  not race its own registrations in runtime.start.
   runtime.shortcuts.register('run', () => {
     const button = document.querySelector('#run-start');
-    if (button && !button.disabled) button.click();
+    if (!previewing && button && !button.disabled) button.click();
   });
   window.urui.boot({
     onReady() {
@@ -712,6 +939,7 @@
       showDocument(docs.active('property'));
       window.quiz.ready = loadContexts().then(() => runner.start());
       window.quiz.limitsReady = loadLimits();
+      window.quiz.trackedReady = loadTracked();
     },
     editor: {primary: () => docs.editor('property')},
     dialog: {help: runtime.dialogs.setHelpOpen},

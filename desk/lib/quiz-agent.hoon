@@ -143,6 +143,11 @@
           :*  %give  %fact  ~[/timeouts]  %quiz-update
               !>(`update:app`[%timeouts timeouts.saved.next])
           ==
+        =?  cards  !=(tracked.old tracked.saved.next)
+          :_  cards
+          :*  %give  %fact  ~[/tracked]  %quiz-update
+              !>(`update:app`[%tracked tracked.saved.next])
+          ==
         =?  cards  !=(order.old order.saved.next)
           :_  cards
           :*  %give  %fact  ~[/runs]  %quiz-update
@@ -177,7 +182,8 @@
 ::
 ++  on-poke
   ::  Local only. %quiz-submit admits a request and returns its id to
-  ::  %quiz-web; %quiz-action runs, cancels, deletes, clears or sets timeouts.
+  ::  %quiz-web; %quiz-action runs, cancels, deletes, clears, or sets
+  ::  timeouts or tracked marks.
   |=  [=mark =vase]
   ^-  (quip card:agent:gall _this)
   ?>  =(our.bowl src.bowl)
@@ -218,6 +224,7 @@
         ~|  %bad-timeouts
         ?>  (valid-timeouts:job +.command)
         state(timeouts.saved +.command)
+      %track  state(tracked.saved tracked.command)
     ==
   (publish:ops saved.state next ~)
 ::
@@ -234,6 +241,10 @@
     =/  limits  timeouts.saved.state
     :_  this
     ~[[%give %fact ~ %quiz-update !>(`update:app`[%timeouts limits])]]
+  ?:  =(/tracked path)
+    =/  marks  tracked.saved.state
+    :_  this
+    ~[[%give %fact ~ %quiz-update !>(`update:app`[%tracked marks])]]
   ?>  ?=([%run @ ~] path)
   =/  id  (parse-id:ops i.t.path)
   ?>  ?=(^ id)
@@ -243,8 +254,8 @@
   ~[[%give %fact ~ %quiz-update !>(`update:app`[%run u.rec])]]
 ::
 ++  on-peek
-  ::  /x/runs, /x/summaries, /x/limits, /x/version, /x/timeouts and
-  ::  /x/run/<id>. Summaries follow `order`, newest first.
+  ::  /x/runs, /x/summaries, /x/limits, /x/version, /x/timeouts,
+  ::  /x/tracked and /x/run/<id>. Summaries follow `order`, newest first.
   |=  =path
   ^-  (unit (unit cage))
   ?:  =(/x/runs path)  ``noun+!>(order.saved.state)
@@ -256,6 +267,7 @@
   ?:  =(/x/limits path)  ``noun+!>(defaults:engine)
   ?:  =(/x/version path)  ``noun+!>(version:engine)
   ?:  =(/x/timeouts path)  ``noun+!>(timeouts.saved.state)
+  ?:  =(/x/tracked path)  ``noun+!>(tracked.saved.state)
   ?.  ?=([%x %run @ ~] path)  ~
   =/  id  (parse-id:ops i.t.t.path)
   ?~  id  ~

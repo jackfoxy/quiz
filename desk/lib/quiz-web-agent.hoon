@@ -1,7 +1,7 @@
 /-  app=quiz-app
 /+  default-agent, web=quiz-web, codec=quiz-json, build=quiz-build
 /+  suite=quiz-suite, engine=quiz-engine, job=quiz-job
-/+  regression=quiz-regression
+/+  regression=quiz-regression, markdown=quiz-markdown
 /+  uhttp=urui-http, ufiles=urui-files, qfiles=quiz-files
 /*  docs-toc  %toc  /doc/toc
 /*  favicon  %png  /favicon/png
@@ -29,9 +29,19 @@
   ==
 +$  pending  [id=@ta until=@da task=task]
 +$  state
-  ::  `limits` mirrors %quiz's ship-wide timeouts through a subscription.
-  $~  [~ ~ default-timeouts:job]
-  [files=(unit pending:ufiles) api=(unit pending) limits=timeouts:app]
+  ::  `limits` and `tracked` mirror %quiz's ship-wide settings through
+  ::  subscriptions; %quiz-web never scries %quiz for them.
+  $~  [~ ~ default-timeouts:job ~]
+  $:  files=(unit pending:ufiles)
+      api=(unit pending)
+      limits=timeouts:app
+      tracked=tracked:app
+  ==
+::
+++  follows
+  ::  The settings subscriptions to %quiz: wire and path.
+  ^-  (list [wire path])
+  ~[[/quiz-timeouts /timeouts] [/quiz-tracked /tracked]]
 ::
 ++  reply
   ::  A JSON response that is never cached or content-sniffed.
@@ -74,11 +84,11 @@
     `[%give %kick ~[watched] `who]
   (weld kicks cards)
 ::
-++  watch-limits
-  ::  Follow %quiz's ship-wide timeouts.
-  |=  bol=bowl:gall
+++  watch
+  ::  Follow one of %quiz's ship-wide settings.
+  |=  [bol=bowl:gall =wire =path]
   ^-  card
-  [%pass /quiz-timeouts %agent [our.bol %quiz] %watch /timeouts]
+  [%pass wire %agent [our.bol %quiz] %watch path]
 ::
 ++  conf-response
   ::  A built document's context, conf and seed; a diagnostic is a 422.
@@ -129,12 +139,11 @@
     def   ~(. (default-agent this %n) bowl)
 ::
 ++  on-init
-  ::  Bind /apps/quiz and follow the timeouts.
+  ::  Bind /apps/quiz and follow the timeouts and tracked marks.
   ^-  (quip card _this)
   :_  this
-  :~  [%pass /eyre/connect %arvo %e %connect `/apps/quiz dap.bowl]
-      (watch-limits bowl)
-  ==
+  :-  [%pass /eyre/connect %arvo %e %connect `/apps/quiz dap.bowl]
+  (turn follows |=([=wire =path] (watch bowl wire path)))
 ::
 ++  on-save
   ::  Neither Clay requests nor HTTP response ducts survive reload.
@@ -146,11 +155,16 @@
   |=  old=vase
   ^-  (quip card _this)
   =/  saved  !<([%0 ~] old)
-  =/  init  on-init:this(state [~ ~ default-timeouts:job])
-  ::  Renew the limits subscription, so its first fact refreshes `limits`.
-  ?.  (~(has by wex.bowl) [/quiz-timeouts our.bowl %quiz])  init
-  :_  +.init
-  [[%pass /quiz-timeouts %agent [our.bowl %quiz] %leave ~] -.init]
+  =/  init  on-init:this(state [~ ~ default-timeouts:job ~])
+  ::  Renew the settings subscriptions, so their first facts refresh
+  ::  `limits` and `tracked`.
+  =/  leaves=(list card)
+    %+  murn  follows
+    |=  [=wire =path]
+    ^-  (unit card)
+    ?.  (~(has by wex.bowl) [wire our.bowl %quiz])  ~
+    `[%pass wire %agent [our.bowl %quiz] %leave ~]
+  [(weld leaves -.init) +.init]
 ::
 ++  on-poke
   ::  %quiz-admitted answers the pending run with its id. Over HTTP, assets
@@ -221,7 +235,9 @@
     [(refuse id 415 'content-type') this]
   ?:  =('/apps/quiz/files' url)
     =^  cards  files.state
-      (handle:qfiles file-policy:web bowl id req files.state)
+      %:  handle:qfiles
+        file-policy:web  bowl  id  req  files.state  tracked.state
+      ==
     [cards this]
   =/  parsed  (de:json:html q.body)
   ?~  parsed  [(refuse id 400 'malformed-json') this]
@@ -282,6 +298,18 @@
     %timeouts
       [(reply id 200 (timeouts-out:codec limits.state)) this]
     %set-timeouts  (submit id [%timeouts +.cmd])
+    %tracked  [(reply id 200 (tracked-out:codec tracked.state)) this]
+    %set-tracked  (submit id [%track +.cmd])
+    %markdown
+      ::  Rendered under the draft build's CPU limit; a parser crash
+      ::  refuses only this request.
+      ?:  (gth (met 3 text.cmd) limit:markdown)
+        [(refuse id 413 'markdown-too-large') this]
+      =/  limit  build.limits.state
+      =/  made  ~>(%jinx.limit (mule |.((render:markdown text.cmd))))
+      =/  html=(unit @t)  ?:(?=(%.n -.made) ~ p.made)
+      ?~  html  [(refuse id 422 'markdown-unrendered') this]
+      [(reply id 200 (pairs:enjs:format ~[['html' s+u.html]])) this]
     %replay
       =/  req=request:app
         [[%draft ''] %quiz [%ud 1] ~ ~ `id.cmd [%run ~]]
@@ -329,7 +357,8 @@
           ['engine-version' s+version:engine]
       ==
     %properties
-      =/  got  (properties:qfiles bowl desk.cmd revision.cmd)
+      =/  got
+        (properties:qfiles bowl desk.cmd revision.cmd tracked.state)
       ?:  ?=(%.n -.got)  [(refuse:ufiles id p.got) this]
       =/  entry
         |=  [rel=path =role:qfiles]
@@ -378,17 +407,21 @@
 --
 ::
 ++  on-agent
-  ::  Timeout facts refresh `limits`. A nack refuses the pending request;
-  ::  an ack answers it, except a run, which waits for %quiz-admitted.
+  ::  Settings facts refresh `limits` and `tracked`; a kick resubscribes.
+  ::  A nack refuses the pending request; an ack answers it, except a
+  ::  run, which waits for %quiz-admitted.
   |=  [wire=wire sign=sign:agent:gall]
   ^-  (quip card _this)
-  ?:  ?=([%quiz-timeouts ~] wire)
+  =/  follow  (skim follows |=([w=path *] =(w wire)))
+  ?^  follow
     ?+  -.sign  `this
-      %kick  [~[(watch-limits bowl)] this]
+      %kick  [~[(watch bowl i.follow)] this]
       %fact
         =/  got  !<(update:app q.cage.sign)
-        ?.  ?=(%timeouts -.got)  `this
-        `this(limits.state +.got)
+        ?+  -.got  `this
+          %timeouts  `this(limits.state +.got)
+          %tracked   `this(tracked.state tracked.got)
+        ==
     ==
   =/  current  api.state
   ?~  current  `this

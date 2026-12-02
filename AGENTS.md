@@ -25,10 +25,12 @@ Start with [llms.txt](llms.txt) for the documentation index. Contracts live in
 | `desk/lib/quiz-job.hoon` | Pure FIFO queue, slices, cancellation, retention, reload | quiz |
 | `desk/lib/quiz-agent.hoon`, `desk/app/quiz.hoon` | `%quiz` Gall adapter and export | quiz |
 | `desk/lib/quiz-json.hoon`, `desk/lib/quiz-web-agent.hoon`, `desk/app/quiz-web.hoon` | HTTP codec and `%quiz-web` | quiz |
-| `desk/lib/quiz-web.hoon`, `desk/lib/quiz-files.hoon`, `desk/web/quiz*.js`, `desk/web/ace/mode-hoon.js` | Workbench config, file roots, client code, Hoon Ace mode | quiz |
+| `desk/lib/quiz-web.hoon`, `desk/lib/quiz-files.hoon`, `desk/web/quiz*.js`, `desk/web/ace/mode-hoon.js` | Workbench config, file roots and tracked marks, client code, Hoon Ace mode | quiz |
+| `desk/lib/quiz-markdown.hoon` | Markdown preview: render and sanitize, after heathcliff's | quiz |
 | `desk/sur/quiz-app.hoon`, `desk/mar/quiz/` | Public types and marks | quiz |
 | `desk/sur/urui.hoon`, `desk/lib/urui-*.hoon`, `desk/tests/lib/urui-*.hoon`, `desk/doc/keyboard/{ace-keys,modal-keys,key-policy}.md`, `desk/web/ace/` (except `mode-hoon.js`), `tests/browser/doubles/`, `tests/browser/{chords.js,shortcut-conflicts.test.js,vim-chords.json,ace-win-linux-shortcuts.json}` | urui framework copies | **urui** |
 | `desk/lib/{default-agent,skeleton,dbug,server,docket,test}.hoon`, `desk/sur/docket.hoon`, most of `desk/mar/` | Vendored `%base`/neighbour support | vendored |
+| `desk/lib/markdown.hoon`, `desk/sur/markdown.hoon` | Markdown parser, copied from heathcliff (urbit-markdown `75f6922e7d`, rewrapped to 80 columns) | vendored |
 | `desk/examples/props/`, `desk/examples/failing/` | Passing and intentionally failing property documents | quiz |
 | `desk/tests/examples/` | Tutorial, boxcar and Euler suites (all pass) | quiz |
 | `desk/fixtures/` | Inputs used by builder and replay tests | quiz |

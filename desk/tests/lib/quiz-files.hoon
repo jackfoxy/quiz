@@ -1,3 +1,4 @@
+/-  app=quiz-app
 /+  *test, files=quiz-files
 |%
 ++  bol
@@ -128,6 +129,36 @@
     !>((role-of:files (quiz-suite '/+  e=quiz-engine, *test')))
     %+  expect-eq  !>(`%suite)
     !>((role-of:files (quiz-suite '/+  *test, quiz-gen')))
+  ==
+::
+++  test-admitted
+  ::  Hoon must be a property or suite; txt and md must be tracked, and
+  ::  then open whatever they hold.
+  ^-  tang
+  =/  prop
+    (of-wain:format ~['/+  e=quiz-engine' '|%' '++  fate  |=(@ud &)' '--'])
+  =/  md=tracked:app  (silt `(list ?(%txt %md))`~[%md])
+  ;:  weld
+    (expect !>((admitted:files ~ /clay/quiz/now/data/p/hoon prop)))
+    (expect !>(!(admitted:files ~ /clay/quiz/now/data/p/hoon 'text')))
+    (expect !>((admitted:files md /clay/quiz/now/data/n/md 'text')))
+    (expect !>(!(admitted:files md /clay/quiz/now/data/n/txt 'text')))
+    (expect !>(!(admitted:files ~ /clay/quiz/now/data/n/md 'text')))
+    (expect !>(!(admitted:files md ~ 'text')))
+    (expect !>((tracks:files ~ /clay/quiz/now/data/p/hoon)))
+    (expect !>((tracks:files md /clay/quiz/now/data/n/md)))
+    (expect !>(!(tracks:files md /clay/quiz/now/data/n/txt)))
+    (expect !>(!(tracks:files md ~)))
+  ==
+::
+++  test-stored-text
+  ::  A cord or a wain reads as text; any other cell does not.
+  ^-  tang
+  ;:  weld
+    (expect-eq !>(`'a\0ab') !>((stored-text:files 'a\0ab')))
+    (expect-eq !>(`'a\0ab') !>((stored-text:files `wain`~['a' 'b'])))
+    (expect-eq !>(`'') !>((stored-text:files ~)))
+    (expect-eq !>(~) !>((stored-text:files [[1 2] 3])))
   ==
 ::
 ++  test-imports-engine-long-source

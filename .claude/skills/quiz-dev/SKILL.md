@@ -35,7 +35,8 @@ a bowl.
 | Public types or marks | `sur/quiz-app.hoon`, `mar/quiz/` | `tests/app/quiz.hoon` (state change: see AGENTS.md) |
 | JSON shapes | `lib/quiz-json.hoon` | `tests/lib/quiz-json.hoon` |
 | Routes, auth, pending API slot, assets | `lib/quiz-web-agent.hoon` | `tests/app/quiz-web.hoon` |
-| Workbench config, stores, help fallback | `lib/quiz-web.hoon`, `lib/quiz-files.hoon` | `tests/app/quiz-web.hoon`, `tests/lib/quiz-files.hoon`, browser |
+| Workbench config, stores, help fallback, tracked marks | `lib/quiz-web.hoon`, `lib/quiz-files.hoon` | `tests/app/quiz-web.hoon`, `tests/lib/quiz-files.hoon`, browser |
+| Markdown preview | `lib/quiz-markdown.hoon` (parser `lib/markdown.hoon` is vendored) | `tests/lib/quiz-markdown.hoon` |
 | Client behaviour | `web/quiz.js`, `web/quiz-runs.js` | `tests/browser/` doubles and Playwright |
 
 Paths are under `desk/` unless they start with `tests/browser/`.

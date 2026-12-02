@@ -372,7 +372,7 @@
   ==
 ::
 ++  test-workbench-clay-only
-  ::  Paths outside /clay are refused, as is a Markdown save.
+  ::  Paths outside /clay are refused, as is a save of untracked Markdown.
   ^-  tang
   =/  cases
     :~  ['{"op":"save","path":["work","copy","hoon"],"text":"x"}' 400]
@@ -478,16 +478,24 @@
 ::
 ++  test-spec-hosts-limits-in-settings
   ::  urui splices this marl into its Settings dialog; urui tests that.
+  ::  The limits come first, then the tracked marks at the end.
   ^-  tang
   =/  extra=marl  settings:spec:web
-  =/  ids=(list tape)
-    %+  turn  c:(snag 0 extra)
-    |=(kid=manx (zing (turn a.g.kid |=([n=mane v=tape] ?:(=(%id n) v ~)))))
+  =/  id-of
+    |=  node=manx
+    ^-  tape
+    (zing (turn a.g.node |=([n=mane v=tape] ?:(=(%id n) v ~))))
+  =/  ids=(list tape)  (turn c:(snag 0 extra) id-of)
+  =/  boxes=(list tape)
+    %+  turn  c:(snag 1 extra)
+    |=(kid=manx (zing (turn c.kid id-of)))
   ;:  weld
-    (expect-eq !>(1) !>((lent extra)))
-    %+  expect-eq  !>("quiz-limits")
-    !>((zing (turn a.g:(snag 0 extra) |=([n=mane v=tape] ?:(=(%id n) v ~)))))
+    (expect-eq !>(2) !>((lent extra)))
+    (expect-eq !>("quiz-limits") !>((id-of (snag 0 extra))))
+    (expect-eq !>("quiz-tracked") !>((id-of (snag 1 extra))))
     (expect !>(?=(~ (find ~["quiz-limits-save"] ids))))
+    (expect !>(?=(^ (find ~["quiz-track-txt"] boxes))))
+    (expect !>(?=(^ (find ~["quiz-track-md"] boxes))))
   ==
 ::
 ++  test-limits-follow-engine-subscription
@@ -511,5 +519,29 @@
     (expect-eq !>(~[watch]) !>(-.kick))
     %+  expect-eq  !>(`(timeouts-out:codec [~s7 ~s40 ~m3]))
     !>(got)
+  ==
+::
+++  test-tracked-follows-engine-subscription
+  ::  Tracked marks come from %quiz's /tracked facts, never a scry.
+  ^-  tang
+  =/  a  ~(. agent bol)
+  =/  init  on-init.a
+  =/  watch=card:agent:gall
+    [%pass /quiz-tracked %agent [~zod %quiz] %watch /tracked]
+  =/  marks=tracked:app  (silt `(list ?(%txt %md))`~[%md])
+  =/  update=update:app  [%tracked marks]
+  =/  fact  (on-agent.a /quiz-tracked [%fact %quiz-update !>(update)])
+  =/  b  +.fact
+  =/  body  (as-octs:mimes:html '{"op":"tracked"}')
+  =/  req  (request %'POST' '/apps/quiz/api' `body)
+  =/  read  (on-poke:b %handle-http-request !>(['request' req]))
+  =/  got  (de:json:html (response-body -.read))
+  =/  kick  (on-agent.a /quiz-tracked [%kick ~])
+  ;:  weld
+    (expect !>(?=(^ (find ~[watch] -.init))))
+    (expect-eq !>(`tracked:app`~) !>(tracked.state.a))
+    (expect-eq !>(marks) !>(tracked.state.b))
+    (expect-eq !>(~[watch]) !>(-.kick))
+    (expect-eq !>(`(tracked-out:codec marks)) !>(got))
   ==
 --

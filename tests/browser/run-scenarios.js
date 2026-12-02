@@ -10,6 +10,7 @@ function mockApi() {
   const gates = new Map();
   const gate = async (op) => { await gates.get(op)?.promise; };
   let limits = {'call-time': 10, 'build-time': 30, 'arm-time': 60};
+  let tracked = [];
   const calls = [];
   const api = async (req) => {
     calls.push(req);
@@ -32,6 +33,13 @@ function mockApi() {
         'build-time': Number(req['build-time']), 'arm-time': Number(req['arm-time'])};
       return {accepted: true};
     }
+    if (req.op === 'tracked') return {marks: [...tracked]};
+    if (req.op === 'set-tracked') {
+      tracked = [...req.marks].sort();
+      return {accepted: true};
+    }
+    // The ship's renderer, reduced to a heading and its echo.
+    if (req.op === 'markdown') return {html: `<h1>${req.text.replace(/^# /, '')}</h1>`};
     if (req.op === 'delete') {
       const rec = records.get(req.id);
       if (!rec) return {error: 'run-not-found', _status: 404};

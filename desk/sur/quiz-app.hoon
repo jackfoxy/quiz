@@ -49,12 +49,18 @@
   ::  suite arm. Operational settings, never part of a replayable conf.
   [call=@dr build=@dr arm=@dr]
 ::
++$  tracked
+  ::  Ship-wide: the marks besides Hoon the workbench lists, opens and
+  ::  saves, whatever the file holds.
+  (set ?(%txt %md))
+::
 +$  action
   $%  [%run request]
       [%cancel id=run-id]
       [%delete id=run-id]
       [%clear ~]
       [%timeouts timeouts]
+      [%track =tracked]
   ==
 ::
 +$  status  ?(%queued %building %running %shrinking %cancelling %done)
@@ -159,6 +165,7 @@
       [%runs ids=(list run-id)]
       [%deleted id=run-id]
       [%timeouts timeouts]
+      [%tracked =tracked]
   ==
 ::
 +$  state-0
@@ -168,6 +175,7 @@
       order=(list run-id)
       queue=(list run-id)
       =timeouts
+      =tracked
   ==
 ::
 +$  versioned-state  [%0 state-0]

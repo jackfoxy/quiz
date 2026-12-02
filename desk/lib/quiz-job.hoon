@@ -31,9 +31,10 @@
   ==
 ::
 ++  initial
-  ::  No runs or jobs; ids and tokens start at 1; default timeouts.
+  ::  No runs or jobs; ids and tokens start at 1; default timeouts; only
+  ::  Hoon tracked.
   ^-  state
-  [[1 1 ~ ~ ~ default-timeouts] ~ ~ ~ *pace ~]
+  [[1 1 ~ ~ ~ default-timeouts ~] ~ ~ ~ *pace ~]
 ::
 ++  queue-max  100
 ::

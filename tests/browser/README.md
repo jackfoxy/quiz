@@ -25,8 +25,10 @@ Doubles fetch the compiled public `/apps/quiz/app.js`; alternatively set
 `QUIZ_BUNDLE` to a saved bundle. Each scenario boots in its own process.
 Consumer setup adds Quiz DOM nodes and an in-memory files/API transport;
 `doubles/` remains an unchanged copy of the pinned urui harness. Scenarios
-cover open/edit/save, dirty protection, read-only copies, session restoration
-and invalid application context. They do not substitute for real DOM/Ace tests.
+cover open/edit/save, dirty protection, read-only copies, session restoration,
+invalid application context, and tracked `.md` files (Settings save, the
+hidden run controls, the rendered preview, a save keeping its mark, and
+closing on untrack). They do not substitute for real DOM/Ace tests.
 
 Playwright logs in, creates uniquely named temporary files, saves/reopens
 and restores a document, checks copies, pins/restores a Clay context, indexes

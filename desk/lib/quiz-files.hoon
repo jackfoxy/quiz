@@ -1,10 +1,11 @@
-/-  urui
+/-  urui, app=quiz-app
 /+  ufiles=urui-files, build=quiz-build
 |%
 ::
 ++  handle
   ::  urui's file wire over Clay, as +locate maps it: only property
-  ::  documents, suites and quiz suites (+role-of) are opened or saved.
+  ::  documents, suites, quiz suites (+role-of) and files of a tracked
+  ::  mark are opened or saved (+admitted).
   ::
   ::  urui's tomb probe uses the file's case as the outer scry date.
   ::  For a pinned numeric revision, keep that case on the inner beam
@@ -14,19 +15,23 @@
           id=@ta
           req=inbound-request:eyre
           current=(unit pending:ufiles)
+          =tracked:app
       ==
   ^-  outcome:ufiles
   =/  parsed  (parse-request:ufiles policy req)
   ?:  ?=(%.n -.parsed)
     [(refuse:ufiles id p.parsed) current]
   =/  op  p.parsed
+  ::  an untracked mark is refused before Clay is asked
+  ?:  &(?=(?(%load %save %delete) -.op) !(tracks tracked rel.op))
+    [(refuse:ufiles id unindexed) current]
   ?:  ?=(?(%save %delete) -.op)
     =/  where  (resolve:ufiles policy bol rel.op)
     ?:  ?=(%.n -.where)
       [(refuse:ufiles id p.where) current]
     ?.  write.p.where
       [(refuse:ufiles id read-only:ufiles) current]
-    ?:  &(?=(%save -.op) ?=(~ (role-of text.op)))
+    ?:  &(?=(%save -.op) !(admitted tracked rel.op text.op))
       [(refuse:ufiles id unindexed) current]
     (handle:ufiles policy bol id req current)
   ?.  ?=([%load *] op)
@@ -38,29 +43,58 @@
   =/  tomb  ~[(scot %p our.bol) %$ (scot %da now.bol) %tomb]
   ?.  .^(? %cx (weld tomb beam))
     [(refuse:ufiles id missing:ufiles) current]
-  =/  text  (need (from-stored:ufiles %cord .^(* %cq beam)))
-  ?~  (role-of text)
+  =/  text  (stored-text .^(* %cq beam))
+  ?~  text  [(refuse:ufiles id unindexed) current]
+  ?.  (admitted tracked rel.op u.text)
     [(refuse:ufiles id unindexed) current]
   :_  current
   %+  reply:ufiles  id
   %-  ok-json:ufiles
-  :~  ['text' s+text]
-      ['hash' s+(text-hash:ufiles text)]
+  :~  ['text' s+u.text]
+      ['hash' s+(text-hash:ufiles u.text)]
       ['readonly' b+!write.p.where]
   ==
 ::
 ++  unindexed
-  ::  The refusal for a file that is not a property document or suite.
+  ::  The refusal for a file that is not a property document or suite,
+  ::  nor of a tracked mark.
   ^-  failure:ufiles
   %^  fail:ufiles  %unindexed  400
-  'only property documents, suites and quiz suites can be opened or saved'
+  %-  crip
+  %+  weld  "only property documents, suites, quiz suites and tracked "
+  "marks can be opened or saved"
+::
+++  admitted
+  ::  Whether a file may be opened or saved: Hoon that is a property
+  ::  document, suite or quiz suite, or any file of a tracked mark.
+  |=  [=tracked:app rel=path text=@t]
+  ^-  ?
+  ?.  (tracks tracked rel)  |
+  ?.  =(%hoon (rear rel))  &
+  ?=(^ (role-of text))
+::
+++  tracks
+  ::  Whether `rel` ends in Hoon or a tracked mark.
+  |=  [=tracked:app rel=path]
+  ^-  ?
+  ?:  =(~ rel)  |
+  =/  mark=@ta  (rear rel)
+  |(=(%hoon mark) ?=(^ (find ~[mark] ~(tap in tracked))))
+::
+++  stored-text
+  ::  A file's stored noun as text: a cord, as Hoon and quiz's md store,
+  ::  or a wain, as txt and %base's md do. ~ for anything else.
+  |=  stored=*
+  ^-  (unit @t)
+  ?@  stored  `stored
+  (from-stored:ufiles %wain stored)
 ::
 ++  properties
   ::  Hoon files on `desk` at `revision` that are property documents,
-  ::  suites or quiz suites (see +role-of), as workbench paths under /clay
-  ::  with their role. The Clay source view lists these; Open lists every
-  ::  Hoon file at the same context.
-  |=  [bol=bowl:gall desk=@tas revision=@ud]
+  ::  suites or quiz suites (see +role-of), and every file of a tracked
+  ::  mark, as workbench paths under /clay with their role. The Clay
+  ::  source view lists these.
+  |=  [bol=bowl:gall desk=@tas revision=@ud =tracked:app]
   ^-  (each (list [path role]) failure:ufiles)
   ::  a-co, not scot: +locate parses the revision with +dem, so no dots.
   =/  scope=path  /clay/[desk]/(crip (a-co:co revision))
@@ -74,10 +108,13 @@
     |=  sub=path
     ^-  (unit [path role])
     ?~  sub  ~
-    ?.  =(%hoon (rear sub))  ~
+    =/  mark=@ta  (rear sub)
+    =/  kept  (find ~[mark] ~(tap in tracked))
+    ?.  |(=(%hoon mark) ?=(^ kept))  ~
     =/  beam  (en-beam beak.p.where (weld rel.p.where sub))
     ?.  .^(? %cx (weld tomb beam))  ~
-    =/  text  (from-stored:ufiles %cord .^(* %cq beam))
+    ?^  kept  `[(weld scope sub) ?:(=(%md mark) %md %txt)]
+    =/  text  (stored-text .^(* %cq beam))
     ?~  text  ~
     =/  role  (role-of u.text)
     ?~(role ~ `[(weld scope sub) u.role])
@@ -85,7 +122,7 @@
     [%.n (fail-with:ufiles %internal 500 'clay browse failed' p.found)]
   [%.y p.found]
 ::
-+$  role  ?(%property %suite %quiz-suite)
++$  role  ?(%property %suite %quiz-suite %txt %md)
 ::
 ++  quiz-libs
   ::  Libraries whose import, beside /lib/test, makes a quiz suite.
