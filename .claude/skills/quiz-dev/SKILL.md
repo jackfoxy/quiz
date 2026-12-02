@@ -36,7 +36,7 @@ a bowl.
 | JSON shapes | `lib/quiz-json.hoon` | `tests/lib/quiz-json.hoon` |
 | Routes, auth, pending API slot, assets | `lib/quiz-web-agent.hoon` | `tests/app/quiz-web.hoon` |
 | Workbench config, stores, help fallback, tracked marks | `lib/quiz-web.hoon`, `lib/quiz-files.hoon` | `tests/app/quiz-web.hoon`, `tests/lib/quiz-files.hoon`, browser |
-| Markdown preview | `lib/quiz-markdown.hoon` (parser `lib/markdown.hoon` is vendored) | `tests/lib/quiz-markdown.hoon` |
+| Markdown preview | urui: `lib/urui-markdown.hoon` and the live preview in `urui-js` (change them in urui); quiz sets `live=&` and the policy's `markdown` | `tests/app/quiz-web.hoon`, browser `text-files` |
 | Client behaviour | `web/quiz.js`, `web/quiz-runs.js` | `tests/browser/` doubles and Playwright |
 
 Paths are under `desk/` unless they start with `tests/browser/`.
@@ -46,8 +46,9 @@ Do not edit these:
 - **Frozen:** `lib/quiz.hoon`, `gen/quiz.hoon`, and their pin tests. If the app
   needs different behaviour, implement it in the engine.
 - **urui copies:** fix the problem upstream in urui and re-copy. A fix that is
-  specific to quiz belongs in a quiz-owned file. For example, `quiz-files`
-  works around a tomb-scry issue without touching `urui-files`.
+  specific to quiz belongs in a quiz-owned file. For example, which Hoon
+  files may open is quiz's `admitted` gate in `quiz-files`, handed to
+  `urui-files` through the policy's `admit`.
 
 ## Loop
 

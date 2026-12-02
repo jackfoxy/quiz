@@ -1,7 +1,7 @@
 /-  app=quiz-app
 /+  default-agent, web=quiz-web, codec=quiz-json, build=quiz-build
 /+  suite=quiz-suite, engine=quiz-engine, job=quiz-job
-/+  regression=quiz-regression, markdown=quiz-markdown
+/+  regression=quiz-regression, umd=urui-markdown
 /+  uhttp=urui-http, ufiles=urui-files, qfiles=quiz-files
 /*  docs-toc  %toc  /doc/toc
 /*  favicon  %png  /favicon/png
@@ -234,10 +234,10 @@
   ?.  (json-type:ufiles header-list.request.req)
     [(refuse id 415 'content-type') this]
   ?:  =('/apps/quiz/files' url)
-    =^  cards  files.state
-      %:  handle:qfiles
-        file-policy:web  bowl  id  req  files.state  tracked.state
-      ==
+    ::  Markdown previews render here, under the draft build's CPU limit
+    =/  policy=policy:ufiles  (file-policy:web ~(tap in tracked.state))
+    =.  markdown.policy  `[build.limits.state render:umd]
+    =^  cards  files.state  (handle:ufiles policy bowl id req files.state)
     [cards this]
   =/  parsed  (de:json:html q.body)
   ?~  parsed  [(refuse id 400 'malformed-json') this]
@@ -300,16 +300,6 @@
     %set-timeouts  (submit id [%timeouts +.cmd])
     %tracked  [(reply id 200 (tracked-out:codec tracked.state)) this]
     %set-tracked  (submit id [%track +.cmd])
-    %markdown
-      ::  Rendered under the draft build's CPU limit; a parser crash
-      ::  refuses only this request.
-      ?:  (gth (met 3 text.cmd) limit:markdown)
-        [(refuse id 413 'markdown-too-large') this]
-      =/  limit  build.limits.state
-      =/  made  ~>(%jinx.limit (mule |.((render:markdown text.cmd))))
-      =/  html=(unit @t)  ?:(?=(%.n -.made) ~ p.made)
-      ?~  html  [(refuse id 422 'markdown-unrendered') this]
-      [(reply id 200 (pairs:enjs:format ~[['html' s+u.html]])) this]
     %replay
       =/  req=request:app
         [[%draft ''] %quiz [%ud 1] ~ ~ `id.cmd [%run ~]]
@@ -449,8 +439,8 @@
   ::  or its 30 s timeout.
   |=  [wire=wire sign=sign-arvo]
   ^-  (quip card _this)
-  =/  taken
-    (take:ufiles file-policy:web bowl wire sign files.state)
+  =/  policy=policy:ufiles  (file-policy:web ~(tap in tracked.state))
+  =/  taken  (take:ufiles policy bowl wire sign files.state)
   ?^  taken
     =.  files.state  next.u.taken
     [(private-cards bowl cards.u.taken) this]

@@ -101,6 +101,7 @@
                   [%md 'Markdown (.md)' '']
               ==
               modes=~[[%txt 'ace/mode/text'] [%md 'ace/mode/text']]
+              live=&
           ==
       ==
       ~
@@ -121,13 +122,20 @@
 ::
 ++  file-policy
   ::  urui's policy with Hoon stored as cord, txt and md as urui stores
-  ::  them, 512 KiB files, and quiz's /clay locations.
+  ::  them, 512 KiB files, and quiz's /clay locations.  Only Hoon and the
+  ::  `tracked` marks are admitted, so an untracked mark is refused
+  ::  before Clay is asked; Hoon must be a property document, suite or
+  ::  quiz suite (+admitted:locations).
+  |=  tracked=(list @tas)
   ^-  policy:ufiles
   =/  policy  (make-policy:ufiles files /data |)
+  =/  marks=(list @tas)  [%hoon tracked]
   %=  policy
     codecs  [[%hoon %cord] stock-codecs:ufiles]
     max-bytes  524.288
     locate  `locate:locations
+    roots  (turn roots.policy |=(=root:urui root(marks marks)))
+    admit  `admitted:locations
   ==
 ::
 ++  pinned
@@ -178,7 +186,8 @@
 ::
 ++  result-pane
   ::  Run history and details, which quiz-runs.js fills; for a txt or md
-  ::  tab, quiz.js shows the text or rendered Markdown instead.
+  ::  tab, urui's live preview covers them with the text or rendered
+  ::  Markdown.
   ^-  pane:urui
   :*  %result  'result-pane'  'Run results'  %read-only  ~
       :~  (pinned %head [%heading `'Run results' ~ ~])
@@ -186,7 +195,6 @@
           :-  %panel
           :*  'result-body'  ~
               :~  ;div#quiz-runs;
-                  ;div#quiz-preview.quiz-off(aria-live "polite");
                   ;p#quiz-error(role "alert", hidden "");
               ==
           ==
@@ -393,9 +401,7 @@
       #result-body { padding: 1rem; overflow: auto; }
       #quiz-error { color: var(--danger); white-space: pre-wrap; }
       .quiz-off { display: none !important; }
-      #quiz-preview pre.quiz-text { margin: 0; white-space: pre-wrap;
-        overflow-wrap: anywhere; font-size: .85rem; }
-      #quiz-preview .quiz-note { color: var(--muted); font-size: .85rem; }
+      #live-preview .text-view { font-size: .85rem; }
       '''
       (compose:ucss ~[%responsive])
   ==

@@ -56,7 +56,8 @@
     return {desk, revision};
   };
   //  Marks besides Hoon that the ship tracks (Settings); a tab of one
-  //  edits as plain text and previews in the result pane, with no runs.
+  //  edits as plain text and urui previews it live in the result pane,
+  //  with no runs.
   const textMarks = ['txt', 'md'];
   let tracked = [];
   //  urui keeps a draft's mark as `tab.mark`; a plain draft is Hoon
@@ -122,6 +123,10 @@
     },
     remove: async (path, choices = {}) => {
       await filesPost({op: 'delete', path, base: choices.base ?? null});
+    },
+    // urui's live md preview; the ship renders under the build limit
+    markdown: async (text) => {
+      return String((await filesPost({op: 'markdown', text})).html ?? '');
     }
   };
   const problem = (message = '') => {
@@ -138,8 +143,7 @@
     },
     onChange: () => {
       runtime.session.queue();
-      if (previewing) queuePreview();
-      else runner?.changed();
+      if (!previewing) runner?.changed();
     },
     transport,
     // A save or delete commits to its desk: a desk shown at now relists.
@@ -165,6 +169,7 @@
         fields: {defaults: window.quizRunFields, validate: window.quizRunFields},
         //  `+` offers a txt or md document only while its mark is tracked
         kinds: () => ['hoon', ...tracked],
+        previewing: (on) => showPreview(on),
         afterActivate: (tab) => showDocument(tab),
         saved: (tab) => {
           showDocument(tab);
@@ -261,88 +266,17 @@
     byId('document-location').textContent = tab.path
       ? `${tab.path.join('/')}${pinned ? ' (saves to now)' : ''}`
       : text ? `Unsaved .${markOf(tab)} document` : 'Unsaved document';
-    // urui sets the Ace mode from the store's `modes`.
-    showPreview(text);
-    if (text) queuePreview(0);
-    else runner?.activate(tab);
+    // urui sets the Ace mode from the store's `modes`, and previews
+    // a txt or md tab live (`previewing`)
+    if (!text) runner?.activate(tab);
   }
-  //  A txt or md tab: no run controls or history; the result pane shows
-  //  the editor's text, or its Markdown rendered by the ship.
+  //  A txt or md tab: urui's live preview covers the run history, and
+  //  the run controls have nothing to run.
   function showPreview(on) {
     previewing = on;
     const controls = byId('run-controls');
     const band = controls?.closest('.pane-band-controls') || controls;
     band?.classList.toggle('quiz-off', on);
-    byId('quiz-runs')?.classList.toggle('quiz-off', on);
-    byId('quiz-preview')?.classList.toggle('quiz-off', !on);
-    const heading = byId('result-pane')
-      ?.querySelector('.pane-header :is(h1, h2, h3)');
-    if (heading) heading.textContent = on ? 'Preview' : 'Run results';
-    if (!on) {
-      clearTimeout(previewTimer);
-      previewToken += 1;
-    }
-  }
-  let previewTimer;
-  let previewToken = 0;
-  const markdownLimit = 65536;
-  //  Renders shared by exact source; the eight most recent are kept, as
-  //  heathcliff does, so tab switches do not parse again.
-  const markdownCache = new Map();
-  function renderedMarkdown(text) {
-    if (markdownCache.has(text)) {
-      const pending = markdownCache.get(text);
-      markdownCache.delete(text);
-      markdownCache.set(text, pending);
-      return pending;
-    }
-    const pending = post('/apps/quiz/api', {op: 'markdown', text})
-      .then((result) => String(result.html ?? ''));
-    markdownCache.set(text, pending);
-    if (markdownCache.size > 8) {
-      markdownCache.delete(markdownCache.keys().next().value);
-    }
-    pending.catch(() => {
-      if (markdownCache.get(text) === pending) markdownCache.delete(text);
-    });
-    return pending;
-  }
-  function queuePreview(wait = 250) {
-    clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => { void renderPreview(); }, wait);
-  }
-  async function renderPreview() {
-    const tab = docs.active('property');
-    const host = byId('quiz-preview');
-    if (!host || !isText(tab)) return;
-    const mine = ++previewToken;
-    const text = docs.editor('property')?.getSource?.() ?? tab.text ?? '';
-    const source = () => make('pre', {class: 'quiz-text', text});
-    if (markOf(tab) === 'txt') {
-      host.replaceChildren(source());
-      return;
-    }
-    if (new TextEncoder().encode(text).length > markdownLimit) {
-      host.replaceChildren(make('p', {class: 'quiz-note',
-        text: 'Markdown previews stop at 64 KiB; showing the source.'}), source());
-      return;
-    }
-    try {
-      const html = await renderedMarkdown(text);
-      if (mine !== previewToken) return;
-      const view = make('div', {class: 'markdown-view'});
-      // The ship keeps only allowlisted tags, attributes and URL schemes.
-      view.innerHTML = html;
-      for (const link of view.querySelectorAll('a[href]')) {
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-      }
-      host.replaceChildren(view);
-    } catch (_) {
-      if (mine !== previewToken) return;
-      host.replaceChildren(make('p', {class: 'quiz-note',
-        text: 'This Markdown could not be rendered; showing the source.'}), source());
-    }
   }
   window.addEventListener('beforeunload', (event) => {
     runtime.session.save();

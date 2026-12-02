@@ -230,20 +230,6 @@ the workbench lists, opens and saves, sorted; none are tracked at first.
 refused with 400 `invalid-command`. The workbench's **Settings** dialog uses
 both, under **Track mark files:**.
 
-### Markdown preview
-
-```json
-{"op":"markdown","text":"# Notes"}
-```
-
-Returns 200 `{"html":…}`: the text parsed by the vendored `markdown`
-library and rendered to HTML that keeps only an allowlist of tags,
-attributes and `http`, `https`, `mailto` or relative URLs. Text over 64 KiB
-returns 413 `markdown-too-large`; text that does not render returns 422
-`markdown-unrendered`. Rendering runs under the draft build's CPU limit. The
-command is a read and takes no API slot. The workbench previews a `.md` tab
-with it as you type.
-
 ### History, status, cancellation and deletion
 
 ```json
@@ -420,9 +406,11 @@ A timeout is not a rollback of an admitted run. An engine rejection returns
 The file wire serves `.hoon` source, and `.txt` and `.md` files when their
 mark is tracked, as text from any local desk, under `/clay/<desk>/<case>`
 (see below). Only property documents, suites and quiz suites, as the index
-above decides, and files of a tracked mark can be loaded or saved; any other
-file returns 400 `unindexed`. A `.md` file saves through the `md` mark on
-its own desk. Save/delete are verified asynchronously with a
+above decides, and files of a tracked mark can be loaded or saved: another
+`.hoon` file returns 400 `unindexed` once read, and a file of any other mark
+400 `invalid-path` before Clay is asked. A `.md` file loads whether its desk
+stores it as a cord or as lines, and saves through the `md` mark on its own
+desk. Save/delete are verified asynchronously with a
 10-second timeout and one pending change at a time.
 
 ```json
@@ -437,6 +425,20 @@ its own desk. Save/delete are verified asynchronously with a
 ```json
 {"op":"delete","path":["clay","quiz","now","data","example","hoon"],"base":"0v..."}
 ```
+
+`markdown` renders a Markdown preview, whatever is tracked:
+
+```json
+{"op":"markdown","text":"# Notes"}
+```
+
+It returns `{"ok":true,"html":"..."}`: the text parsed by urui's vendored
+`markdown` library and rendered to HTML that keeps only an allowlist of
+tags, attributes and `http`, `https`, `mailto` or relative URLs
+(`urui-markdown`). Text over 64 KiB returns 413 `payload-too-large`; text
+that does not render returns 422 `unprocessable`. Rendering runs under the
+draft build's CPU limit. The workbench's live preview of a `.md` tab asks
+for it as you type.
 
 Errors use urui's `{"ok":false,"error":{"code":...,"message":...,
 "retryable":...,"details":[]}}` shape. Common statuses are 400 (invalid path),

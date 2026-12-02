@@ -21,7 +21,7 @@ for (const id of ['quiz-editor', 'document-location',
   'property-save', 'property-save-as', 'property-open',
   'property-ref', 'source-status', 'quiz-limit-call', 'quiz-limit-build',
   'quiz-limit-arm', 'quiz-limits-state', 'quiz-track-txt', 'quiz-track-md',
-  'quiz-tracked-state', 'quiz-preview']) {
+  'quiz-tracked-state']) {
   const node = new env.Element(); node.id = id;
   env.elements[`#${id}`] = node;
   env.document.body.append(node);
@@ -74,6 +74,8 @@ global.fetch = async (url, options = {}) => {
     assert.equal(req.path[2], 'now', 'saves land at now');
     files.set(pinned(req.path), req.text); body.hash = '0v2';
   }
+  // The ship's renderer, reduced to a heading and its echo.
+  else if (req.op === 'markdown') body.html = `<h1>${req.text.replace(/^# /, '')}</h1>`;
   if (req.op === 'contexts') body.defaults = mock.config;
   return {ok: status < 400, status, headers: {get: () => 'application/json'},
     text: async () => JSON.stringify(body), json: async () => body};
@@ -107,7 +109,8 @@ const el = (id) => env.document.getElementById(id);
   assert.equal(validContext([]), null);
   if (scenario === 'text-files') {
     // Tracked marks: Settings saves them ship-wide; a .md tab edits as
-    // text, hides the run controls and previews the rendered source.
+    // text, hides the run controls, and urui previews it live, rendered
+    // on the file wire.
     await env.window.quiz.trackedReady;
     assert.equal(Boolean(el('quiz-track-md').checked), false);
     el('quiz-track-txt').checked = true;
@@ -117,13 +120,17 @@ const el = (id) => env.document.getElementById(id);
     docs.create('property', {focus: true, mark: 'md'});
     assert.equal(docs.active('property').text, '', 'the md kind starts empty');
     await settle();
+    const live = el('live-preview');
+    const view = () => env.descendants(live)
+      .find((node) => node.className === 'markdown-view');
     assert(el('run-controls').classes.has('quiz-off'), 'run controls hidden');
-    assert(el('quiz-runs').classes.has('quiz-off'), 'run history hidden');
-    assert(!el('quiz-preview').classes.has('quiz-off'), 'preview shown');
+    assert.equal(live.hidden, false, 'live preview shown');
+    assert(el('result-pane-body').classes.has('live-previewing'), 'runs covered');
     docs.editor('property').setSource('# Notes', {history: 'reset'});
-    await new Promise((resolve) => setTimeout(resolve, 300)); await settle();
-    assert(requests.some((req) => req.op === 'markdown' && req.text === '# Notes'));
-    assert.equal(el('quiz-preview').children[0]?.innerHTML, '<h1>Notes</h1>');
+    await new Promise((resolve) => setTimeout(resolve, 400)); await settle();
+    assert(requests.some((req) => req.url === '/apps/quiz/files'
+      && req.op === 'markdown' && req.text === '# Notes'));
+    assert.equal(view()?.innerHTML, '<h1>Notes</h1>');
     const saving = docs.save('property'); await settle();
     el('urui-file-dialog-path').value = 'notes';
     el('urui-file-dialog-confirm').onclick(); await saving;
@@ -135,7 +142,8 @@ const el = (id) => env.document.getElementById(id);
     await settle();
     assert(!docs.list('property').some((tab) => tab.path?.at(-1) === 'md'));
     assert(!el('run-controls').classes.has('quiz-off'), 'run controls shown');
-    assert(el('quiz-preview').classes.has('quiz-off'), 'preview hidden');
+    assert.equal(live.hidden, true, 'live preview hidden');
+    assert(!el('result-pane-body').classes.has('live-previewing'), 'runs shown');
     console.log(`PASS ${scenario}`); return;
   }
   if (scenario === 'documents') {

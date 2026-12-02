@@ -1,10 +1,19 @@
+::  urui-markdown: Markdown previews rendered by the ship.
+::
+::  Parses with the vendored lib/markdown, from tinnus-napbus/urbit-markdown
+::  `75f6922e7d` rewrapped to 80 columns, then keeps only an allowlist of
+::  tags, attributes and URL schemes.  An app that renders gives its
+::  urui-files policy `markdown` this +render; urui-files bounds the
+::  source and the CPU, so this library stays out of apps that do not.
+::
+::  Example, after +make-policy:urui-files:
+::    policy(markdown `[~s10 render:umd])
+::
 /+  md=markdown
 |%
-  ::  Markdown previews, after heathcliff-markdown: parse the source,
-  ::  then keep only an allowlist of tags, attributes and URL schemes.
-  ::
+::
 ++  limit
-  ::  Source bytes a preview renders; the client checks it too.
+  ::  Source bytes a preview renders, as +markdown-limit:urui-files.
   65.536
 ::
 ++  render

@@ -1,6 +1,6 @@
 /-  app=quiz-app
 /+  *test, codec=quiz-json, web=quiz-web, engine=quiz-engine, build=quiz-build
-/+  job=quiz-job
+/+  job=quiz-job, ufiles=urui-files, qfiles=quiz-files
 /=  agent  /lib/quiz-web-agent
 /=  packaged  /app/quiz-web
 |%
@@ -214,6 +214,37 @@
   =/  got
     (poke (request %'POST' '/apps/quiz/files' `(as-octs:mimes:html text)))
   (expect-eq !>(400) !>((status -.got)))
+::
+++  test-files-render-markdown
+  ::  Markdown renders on the file wire; the API no longer takes it.
+  ^-  tang
+  =/  text  '{"op":"markdown","text":"# Notes"}'
+  =/  got
+    (poke (request %'POST' '/apps/quiz/files' `(as-octs:mimes:html text)))
+  =/  body=tape  (trip (response-body -.got))
+  ;:  weld
+    (expect-eq !>(200) !>((status -.got)))
+    (expect !>(?=(^ (find "<h1>Notes</h1>" body))))
+    (expect-eq !>(400) !>((status -:(api text))))
+  ==
+::
+++  test-file-policy-admits-hoon-and-tracked-marks
+  ::  An untracked mark is no file at all; md reads as cord or wain; a
+  ::  Hoon file must be a property or suite.
+  ^-  tang
+  =/  policy  (file-policy:web ~[%md])
+  =/  found
+    |=  [=policy:ufiles rel=path]
+    ^-  (unit codec:ufiles)
+    (file-codec:ufiles policy rel |)
+  ;:  weld
+    (expect-eq !>(`%cord) !>((found policy /clay/quiz/now/data/p/hoon)))
+    (expect-eq !>(`%text) !>((found policy /clay/quiz/now/data/n/md)))
+    (expect-eq !>(~) !>((found policy /clay/quiz/now/data/n/txt)))
+    (expect-eq !>(~) !>((found (file-policy:web ~) /clay/quiz/now/a/md)))
+    (expect-eq !>(`unindexed:qfiles) !>((admits:ufiles policy /a/hoon 'x')))
+    (expect-eq !>(~) !>((admits:ufiles policy /a/md 'x')))
+  ==
 ::
 ++  test-submit-ack-and-error
   ^-  tang

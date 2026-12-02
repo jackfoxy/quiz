@@ -37,7 +37,7 @@
 - [Agent harness](desk/lib/quiz-harness.hoon): pure model-based testing of a Gall agent's door
 - [Suite runner](desk/lib/quiz-suite.hoon), [replay capture](desk/lib/quiz-replay.hoon) and [regression suites](desk/lib/quiz-regression.hoon)
 - [Job lifecycle](desk/lib/quiz-job.hoon) and [Gall adapter](desk/lib/quiz-agent.hoon)
-- [Web agent](desk/lib/quiz-web-agent.hoon), [HTTP codec](desk/lib/quiz-json.hoon), [workbench config](desk/lib/quiz-web.hoon), [file roots](desk/lib/quiz-files.hoon) and [Markdown preview](desk/lib/quiz-markdown.hoon)
+- [Web agent](desk/lib/quiz-web-agent.hoon), [HTTP codec](desk/lib/quiz-json.hoon), [workbench config](desk/lib/quiz-web.hoon) and [file roots](desk/lib/quiz-files.hoon)
 - [Internal module map](desk/doc/reference/engine-and-library.md#internal-implementation-map)
 
 ## Examples

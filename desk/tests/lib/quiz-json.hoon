@@ -256,7 +256,8 @@
   ==
 ::
 ++  test-tracked-commands
-  ::  Tracked marks are txt and md only; markdown carries its text.
+  ::  Tracked marks are txt and md only; Markdown renders on the file
+  ::  wire, not here.
   ^-  tang
   =/  parse
     |=  body=@t
@@ -273,8 +274,7 @@
     !>((parse '{"op":"set-tracked","marks":[]}'))
     (expect-eq !>(~) !>((parse '{"op":"set-tracked","marks":["hoon"]}')))
     (expect-eq !>(~) !>((parse '{"op":"set-tracked"}')))
-    %+  expect-eq  !>(`(unit command:codec)``[%markdown '# hi'])
-    !>((parse '{"op":"markdown","text":"# hi"}'))
+    (expect-eq !>(~) !>((parse '{"op":"markdown","text":"# hi"}')))
     %+  expect-eq  !>(a+~[s+'md' s+'txt'])
     !>((field:codec (object:codec out) 'marks'))
   ==

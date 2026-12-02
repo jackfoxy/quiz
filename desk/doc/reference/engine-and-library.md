@@ -1221,9 +1221,8 @@ already checked parts/configuration and own scheduling and persistence.
 | `desk/lib/quiz-job.hoon` | Pure admission, queue, slices, retention, save/load transformations |
 | `desk/lib/quiz-agent.hoon` | Gall bowl, Clay requests, Behn scheduling, facts/scries and local admission callbacks |
 | `desk/lib/quiz-json.hoon` | JSON codecs; decimal string IDs; no vases on HTTP |
-| `desk/lib/quiz-web-agent.hoon` | Eyre authentication/routes, correlated admission, config inspection and file wire |
-| `desk/lib/quiz-files.hoon` | `/clay/<desk>/<case>` locations, the property/suite index, tracked `.txt`/`.md` files and their open and save checks |
-| `desk/lib/quiz-markdown.hoon` | `.md` previews: the vendored `markdown` parser's HTML, restricted to an allowlist |
+| `desk/lib/quiz-web-agent.hoon` | Eyre authentication/routes, correlated admission, config inspection and file wire, which renders `.md` previews through urui's `urui-markdown` |
+| `desk/lib/quiz-files.hoon` | `/clay/<desk>/<case>` locations, the property/suite index and its listing of tracked `.txt`/`.md` files, and `admitted`, the `admit` gate of urui's file wire |
 | `desk/lib/quiz-web.hoon` | Compiled urui configuration, shell, help and assets |
 | `desk/web/quiz-runs.js`, `desk/web/quiz.js` | Quiz controls/results and document integration; shared urui owns editor/file/dialog/session machinery |
 

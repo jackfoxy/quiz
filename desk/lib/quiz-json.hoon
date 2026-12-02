@@ -22,7 +22,6 @@
       [%set-timeouts timeouts:app]
       [%tracked ~]
       [%set-tracked tracked:app]
-      [%markdown text=@t]
   ==
 ::
 ++  max-body  524.288
@@ -172,7 +171,6 @@
         ?>  ?=(?(%txt %md) mark)
         mark
       [%set-tracked (silt (turn p.marks mark-in))]
-    %markdown  [%markdown (text (field fields 'text'))]
     %suite-arms
       :*  %suite-arms
           (name (field fields 'desk'))

@@ -2,92 +2,22 @@
 /+  ufiles=urui-files, build=quiz-build
 |%
 ::
-++  handle
-  ::  urui's file wire over Clay, as +locate maps it: only property
-  ::  documents, suites, quiz suites (+role-of) and files of a tracked
-  ::  mark are opened or saved (+admitted).
-  ::
-  ::  urui's tomb probe uses the file's case as the outer scry date.
-  ::  For a pinned numeric revision, keep that case on the inner beam
-  ::  and use now for the outer tomb query. Shared urui stays unchanged.
-  |=  $:  policy=policy:ufiles
-          bol=bowl:gall
-          id=@ta
-          req=inbound-request:eyre
-          current=(unit pending:ufiles)
-          =tracked:app
-      ==
-  ^-  outcome:ufiles
-  =/  parsed  (parse-request:ufiles policy req)
-  ?:  ?=(%.n -.parsed)
-    [(refuse:ufiles id p.parsed) current]
-  =/  op  p.parsed
-  ::  an untracked mark is refused before Clay is asked
-  ?:  &(?=(?(%load %save %delete) -.op) !(tracks tracked rel.op))
-    [(refuse:ufiles id unindexed) current]
-  ?:  ?=(?(%save %delete) -.op)
-    =/  where  (resolve:ufiles policy bol rel.op)
-    ?:  ?=(%.n -.where)
-      [(refuse:ufiles id p.where) current]
-    ?.  write.p.where
-      [(refuse:ufiles id read-only:ufiles) current]
-    ?:  &(?=(%save -.op) !(admitted tracked rel.op text.op))
-      [(refuse:ufiles id unindexed) current]
-    (handle:ufiles policy bol id req current)
-  ?.  ?=([%load *] op)
-    (handle:ufiles policy bol id req current)
-  =/  where  (resolve:ufiles policy bol rel.op)
-  ?:  ?=(%.n -.where)
-    [(refuse:ufiles id p.where) current]
-  =/  beam  (en-beam beak.p.where rel.p.where)
-  =/  tomb  ~[(scot %p our.bol) %$ (scot %da now.bol) %tomb]
-  ?.  .^(? %cx (weld tomb beam))
-    [(refuse:ufiles id missing:ufiles) current]
-  =/  text  (stored-text .^(* %cq beam))
-  ?~  text  [(refuse:ufiles id unindexed) current]
-  ?.  (admitted tracked rel.op u.text)
-    [(refuse:ufiles id unindexed) current]
-  :_  current
-  %+  reply:ufiles  id
-  %-  ok-json:ufiles
-  :~  ['text' s+u.text]
-      ['hash' s+(text-hash:ufiles u.text)]
-      ['readonly' b+!write.p.where]
-  ==
-::
 ++  unindexed
-  ::  The refusal for a file that is not a property document or suite,
-  ::  nor of a tracked mark.
+  ::  The refusal for a Hoon file that is not a property document,
+  ::  suite or quiz suite.
   ^-  failure:ufiles
   %^  fail:ufiles  %unindexed  400
-  %-  crip
-  %+  weld  "only property documents, suites, quiz suites and tracked "
-  "marks can be opened or saved"
+  'only property documents, suites and quiz suites can be opened or saved'
 ::
 ++  admitted
-  ::  Whether a file may be opened or saved: Hoon that is a property
-  ::  document, suite or quiz suite, or any file of a tracked mark.
-  |=  [=tracked:app rel=path text=@t]
-  ^-  ?
-  ?.  (tracks tracked rel)  |
-  ?.  =(%hoon (rear rel))  &
-  ?=(^ (role-of text))
-::
-++  tracks
-  ::  Whether `rel` ends in Hoon or a tracked mark.
-  |=  [=tracked:app rel=path]
-  ^-  ?
-  ?:  =(~ rel)  |
-  =/  mark=@ta  (rear rel)
-  |(=(%hoon mark) ?=(^ (find ~[mark] ~(tap in tracked))))
-::
-++  stored-text
-  ::  A file's stored noun as text: a cord, as Hoon and quiz's md store,
-  ::  or a wain, as txt and %base's md do. ~ for anything else.
-  |=  stored=*
-  ^-  (unit @t)
-  ?@  stored  `stored
-  (from-stored:ufiles %wain stored)
+  ::  Why urui's file wire refuses `rel` holding `text`, or ~: Hoon must
+  ::  be a property document, suite or quiz suite.  Which marks may be
+  ::  opened at all is the policy's roots (+file-policy:quiz-web).
+  |=  [rel=path text=@t]
+  ^-  (unit failure:ufiles)
+  ?.  =(%hoon (rear rel))  ~
+  ?^  (role-of text)  ~
+  `unindexed
 ::
 ++  properties
   ::  Hoon files on `desk` at `revision` that are property documents,
@@ -114,7 +44,7 @@
     =/  beam  (en-beam beak.p.where (weld rel.p.where sub))
     ?.  .^(? %cx (weld tomb beam))  ~
     ?^  kept  `[(weld scope sub) ?:(=(%md mark) %md %txt)]
-    =/  text  (stored-text .^(* %cq beam))
+    =/  text  (from-stored:ufiles %text .^(* %cq beam))
     ?~  text  ~
     =/  role  (role-of u.text)
     ?~(role ~ `[(weld scope sub) u.role])

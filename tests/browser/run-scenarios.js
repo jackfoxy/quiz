@@ -38,8 +38,6 @@ function mockApi() {
       tracked = [...req.marks].sort();
       return {accepted: true};
     }
-    // The ship's renderer, reduced to a heading and its echo.
-    if (req.op === 'markdown') return {html: `<h1>${req.text.replace(/^# /, '')}</h1>`};
     if (req.op === 'delete') {
       const rec = records.get(req.id);
       if (!rec) return {error: 'run-not-found', _status: 404};
