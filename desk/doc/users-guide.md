@@ -2,7 +2,7 @@
 
 Quiz tests claims about Hoon programs by generating inputs. When a claim fails, it searches for a smaller input that still fails. You use the workbench to write the claim, inspect its inputs, run it, study the failure, and replay the experiment.
 
-This guide follows an example-led progression starting with a small working document, change one thing at a time, and introduce more powerful operations when the example needs them. You will grow a collection under `data/guide/` in `%quiz`. Later chapters use the bundled examples to test collections, dependent inputs, generated functions and Gall agent doors.
+This guide follows an example-led progression starting with a small working document, changing one thing at a time, and introducing more powerful operations when the example needs them. You will grow a collection of hoon property documents under `data/guide/` in `%quiz`. Later chapters use the bundled examples to test collections, dependent inputs, generated functions and Gall agent doors.
 
 The guide describes engine `%quiz-engine-1`, targeting `%zuse 408`. It assumes you can read simple Hoon gates. The [reference][reference] supplies exact library signatures.
 
@@ -75,8 +75,9 @@ Click **+** on the document tab strip. Replace the editor contents with this com
 
 1. Leave **Source to run** on **Draft property (editor buffer)**.
 2. Enter `20` in **Requested checks** and `0v123` in **Seed**.
-3. Click **Run draft property**. Select its row in the result history if another row is selected.
-4. Wait for **passed**. Expand **Confirmed counters** and check that `accepted` is 20. Expand **Exact source snapshot** to see what actually ran.
+3. If **Pinned revision** is blank, enter `now`.
+4. Click **Run draft property**. Select its row in the result history if another row is selected.
+5. Wait for **passed**. Expand **Confirmed counters** and check that `accepted` is 20. Expand **Exact source snapshot** to see what actually ran.
 
 Now change `(add 0 n)` to `(add 1 n)` and run again. The claim is false for every unsigned integer. Look for **failed**, failure category **false**, and the **Original counterexample** and **Shrunk counterexample**. Zero suffices to disprove it.
 

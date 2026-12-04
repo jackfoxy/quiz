@@ -13,4 +13,5 @@
   /agent-api/md            Agent API
   /http-api/md             HTTP API
   /limitations/md          Limitations
+/release-notes/md          Release Notes
 /about/md                  About Quiz and Ace editor

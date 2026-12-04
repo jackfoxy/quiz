@@ -14,6 +14,7 @@
 - [Reference](desk/doc/reference/engine-and-library.md): public contracts, limits, outcomes, troubleshooting
 - [Limitations](desk/doc/reference/limitations.md): safety boundaries, unsupported behavior, operational caveats
 - [Examples catalog](desk/doc/reference/examples.md): bundled examples with recorded results
+- [Release notes](desk/doc/release-notes.md): changes by version
 
 ## Contracts
 

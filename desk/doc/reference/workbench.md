@@ -186,4 +186,6 @@ counterexample found so far, and the suite arm. See
 [aborted events](/docs/d/quiz/reference/agent-api#aborted-events-and-interrupted).
 
 Help includes a short offline summary. Install `%docs` for the full help
-site and reference.
+site and reference. A help page or reference opens as a tab in the
+explorer. Each such tab keeps its scroll position when you switch away,
+close and reopen it, or reload the page.
